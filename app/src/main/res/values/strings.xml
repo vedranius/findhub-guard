@@ -1,57 +1,61 @@
 <resources>
     <string name="app_name">FindHub Guard</string>
-    <string name="login_step1">Prijavi se Google računom…</string>
-    <string name="login_step2">Korak 2/2: prijavi se ponovno (dohvat ključa za dekripciju)…</string>
-    <string name="login_exchanging">Razmjenjujem token…</string>
-    <string name="login_deriving">Izračunavam ključ…</string>
-    <string name="login_error">Greška: %1$s</string>
+    <string name="login_step1">Sign in with your Google account…</string>
+    <string name="login_step2">Step 2/2: sign in again (fetching the decryption key)…</string>
+    <string name="login_exchanging">Exchanging token…</string>
+    <string name="login_deriving">Deriving key…</string>
+    <string name="login_error">Error: %1$s</string>
 
-    <string name="radius_fmt">Radijus nove zone: %1$d m</string>
-    <string name="interval_fmt">Provjera svakih: %1$d min</string>
-    <string name="saved">Spremljeno</string>
-    <string name="tracker_error">Ne mogu dohvatiti uređaje: %1$s</string>
+    <string name="radius_fmt">New zone radius: %1$d m</string>
+    <string name="interval_fmt">Check every: %1$d min</string>
+    <string name="saved">Saved</string>
+    <string name="tracker_error">Cannot fetch devices: %1$s</string>
 
-    <string name="search_hint">Traži lokaciju (adresa, mjesto)…</string>
-    <string name="search_btn">Traži</string>
-    <string name="search_none">Lokacija nije pronađena</string>
+    <string name="search_hint">Search a location (address, place)…</string>
+    <string name="search_btn">Search</string>
+    <string name="search_none">Location not found</string>
 
-    <string name="add_zone">Dodaj zonu (na centar karte)</string>
-    <string name="add_zone_title">Nova zona (radijus %1$d m)</string>
-    <string name="zones_header">Zone ovog trackera</string>
-    <string name="zone_label_hint">Naziv zone (npr. Dvorište)</string>
-    <string name="zone_safe">Safe (sigurna)</string>
-    <string name="zone_nogo">No-go (zabranjena)</string>
-    <string name="zone_default">Zona</string>
-    <string name="add">Dodaj</string>
-    <string name="cancel">Odustani</string>
+    <string name="add_zone">Add zone (at map center)</string>
+    <string name="add_zone_title">New zone (radius %1$d m)</string>
+    <string name="zones_header">Zones for this tracker</string>
+    <string name="zone_label_hint">Zone name (e.g. Backyard)</string>
+    <string name="zone_safe">Safe</string>
+    <string name="zone_nogo">No-go</string>
+    <string name="zone_default">Zone</string>
+    <string name="add">Add</string>
+    <string name="cancel">Cancel</string>
 
-    <string name="check_now">Provjeri sad</string>
-    <string name="ring_btn">Zvoni (drži=stop)</string>
-    <string name="navigate_btn">Navigiraj</string>
-    <string name="save_btn">Spremi</string>
-    <string name="settings_btn">Postavke</string>
+    <string name="check_now">Check now</string>
+    <string name="ring_btn">Ring (hold=stop)</string>
+    <string name="navigate_btn">Navigate</string>
+    <string name="save_btn">Save</string>
+    <string name="settings_btn">Settings</string>
     <string name="log_btn">Log</string>
-    <string name="live_off">Live: isključeno</string>
-    <string name="live_on">Live: UKLJUČENO (45s)</string>
+    <string name="live_off">Live: off</string>
+    <string name="live_on">Live: ON (45s)</string>
+    <string name="lang_btn">🌐</string>
+    <string name="lang_title">Language / Jezik</string>
 
-    <string name="locating">Tražim lokaciju trackera…</string>
-    <string name="not_found">Trenutno nema svježe lokacije (mreža ga još nije vidjela)</string>
-    <string name="no_location_yet">Nema lokacije — pritisni Provjeri sad</string>
-    <string name="last_ping_fmt">Zadnji ping: %1$s • ±%2$d m\n%3$f, %4$f</string>
-    <string name="ringing">Šaljem zvonjavu…</string>
-    <string name="ring_stop">Zaustavljam zvuk…</string>
-    <string name="navigate_need_check">Prvo Provjeri sad da dobijem lokaciju</string>
+    <string name="locating">Locating tracker…</string>
+    <string name="not_found">No fresh location yet (network hasn\'t seen it)</string>
+    <string name="no_location_yet">No location — press Check now</string>
+    <string name="last_ping_fmt">Last ping: %1$s • ±%2$d m\n%3$f, %4$f</string>
+    <string name="ringing">Sending ring…</string>
+    <string name="ring_stop">Stopping sound…</string>
+    <string name="navigate_need_check">Press Check now first to get a location</string>
 
-    <string name="type_label">Tip uređaja</string>
-    <string name="type_object">Objekt</string>
-    <string name="type_pet">Ljubimac</string>
-    <string name="species_hint">Vrsta (npr. pas, mačka) — opcionalno</string>
-    <string name="notify_enter">Obavijest pri ULASKU u zonu</string>
-    <string name="notify_exit">Obavijest pri IZLASKU iz zone</string>
-    <string name="sound_default">zadani</string>
-    <string name="sound_enter_fmt">Zvuk za ULAZAK: %1$s</string>
-    <string name="sound_exit_fmt">Zvuk za IZLAZAK: %1$s</string>
+    <string name="type_label">Device type</string>
+    <string name="type_object">Object</string>
+    <string name="type_pet">Pet</string>
+    <string name="species_hint">Species (e.g. dog, cat) — optional</string>
+    <string name="notify_enter">Notify on ENTERING a zone</string>
+    <string name="notify_exit">Notify on LEAVING a zone</string>
+    <string name="sound_default">default</string>
+    <string name="sound_enter_fmt">Sound for ENTER: %1$s</string>
+    <string name="sound_exit_fmt">Sound for EXIT: %1$s</string>
+    <string name="leash_enable">Alarm when farther than X m from me (leash)</string>
+    <string name="leash_distance_hint">Max distance from phone (m), e.g. 100</string>
 
-    <string name="overview_header">Pregled trackera</string>
-    <string name="log_header">Log događaja</string>
+    <string name="overview_header">Trackers overview</string>
+    <string name="log_header">Event log</string>
 </resources>

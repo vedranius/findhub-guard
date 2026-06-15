@@ -19,6 +19,9 @@
         <Button android:id="@+id/soundEnter" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="12dp"/>
         <Button android:id="@+id/soundExit" android:layout_width="match_parent" android:layout_height="wrap_content"/>
 
+        <Switch android:id="@+id/leashEnabled" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/leash_enable" android:paddingTop="16dp"/>
+        <EditText android:id="@+id/leashMax" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/leash_distance_hint" android:inputType="number"/>
+
         <Button android:id="@+id/save" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/save_btn" android:layout_marginTop="16dp"/>
     </LinearLayout>
 </ScrollView>

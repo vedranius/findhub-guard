@@ -21,14 +21,12 @@ object Notifications {
                else Uri.parse(s)
     }
 
-    /** Create or recreate the channel so the chosen sound takes effect (O+). */
     fun applyChannel(ctx: Context, name: String, type: String, meta: JSONObject) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = ctx.getSystemService(NotificationManager::class.java)
         val id = channelId(name, type)
         nm.deleteNotificationChannel(id)
-        val label = "${name} • ${if (type == "enter") "ulaz" else "izlaz"}"
-        val ch = NotificationChannel(id, label, NotificationManager.IMPORTANCE_HIGH)
+        val ch = NotificationChannel(id, "$name • $type", NotificationManager.IMPORTANCE_HIGH)
         ch.setSound(soundUri(meta, type),
             android.media.AudioAttributes.Builder()
                 .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
@@ -39,35 +37,36 @@ object Notifications {
     private fun ensureChannel(ctx: Context, name: String, type: String, meta: JSONObject) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = ctx.getSystemService(NotificationManager::class.java)
-        if (nm.getNotificationChannel(channelId(name, type)) == null)
-            applyChannel(ctx, name, type, meta)
+        if (nm.getNotificationChannel(channelId(name, type)) == null) applyChannel(ctx, name, type, meta)
     }
 
     fun notifyEvent(ctx: Context, ev: JSONObject, prefs: Prefs) {
         val name = ev.optString("name")
-        val type = ev.optString("type")               // enter | exit
-        if (type != "enter" && type != "exit") return
+        val type = ev.optString("type")            // enter | exit | leash
+        if (type !in listOf("enter", "exit", "leash")) return
         val meta = prefs.getMeta(name)
         if (type == "enter" && !meta.optBoolean("notifyEnter", true)) return
         if (type == "exit" && !meta.optBoolean("notifyExit", true)) return
 
-        ensureChannel(ctx, name, type, meta)
+        // leash reuses the "exit" sound channel theme
+        val chType = if (type == "enter") "enter" else "exit"
+        ensureChannel(ctx, name, chType, meta)
+
         val zone = ev.optString("zone")
         val nogo = ev.optString("kind") == "nogo"
-        val icon = if (type == "exit" || nogo) "⚠" else "➡"
-        val verb = if (type == "enter") "ušao u" else "izašao iz"
-        val title = "$icon $name ${verb} zonu \"$zone\""
+        val title = when (type) {
+            "enter" -> "${if (nogo) "⚠" else "➡"} $name → \"$zone\""
+            "exit"  -> "⚠ $name ← \"$zone\""
+            else    -> "⚠ $name — ${ev.optInt("distance")} m"
+        }
         val text = "${ev.optDouble("lat")}, ${ev.optDouble("lon")}"
 
-        val b = NotificationCompat.Builder(ctx, channelId(name, type))
+        val b = NotificationCompat.Builder(ctx, channelId(name, chType))
             .setSmallIcon(android.R.drawable.ic_dialog_map)
-            .setContentTitle(title)
-            .setContentText(text)
+            .setContentTitle(title).setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText("$text\n${ev.optString("maps")}"))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setAutoCancel(true)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O)
-            b.setSound(soundUri(meta, type))
+            .setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) b.setSound(soundUri(meta, chType))
 
         ctx.getSystemService(NotificationManager::class.java)
             .notify((name + zone + type).hashCode(), b.build())

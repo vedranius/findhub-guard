@@ -20,6 +20,8 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import androidx.core.app.ActivityCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -70,8 +72,9 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         prefs = Prefs(this)
-        if (Build.VERSION.SDK_INT >= 33)
-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        val perms = mutableListOf(Manifest.permission.ACCESS_FINE_LOCATION)
+        if (Build.VERSION.SDK_INT >= 33) perms.add(Manifest.permission.POST_NOTIFICATIONS)
+        ActivityCompat.requestPermissions(this, perms.toTypedArray(), 1)
 
         map = findViewById(R.id.map)
         map.setTileSource(TileSourceFactory.MAPNIK)
@@ -109,6 +112,7 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, LogActivity::class.java))
         }
         liveBtn.setOnClickListener { toggleLive() }
+        findViewById<Button>(R.id.lang).setOnClickListener { pickLanguage() }
 
         loadTrackers()
     }
@@ -244,14 +248,31 @@ class MainActivity : AppCompatActivity() {
         val name = selectedTracker() ?: return
         info.text = getString(R.string.locating)
         scope.launch {
+            val phone = withContext(Dispatchers.IO) { Loc.last(this@MainActivity) }
+            val cfg = prefs.buildCheckConfig(db(), phone?.first, phone?.second, name, name)
             val res = withContext(Dispatchers.IO) {
-                JSONObject(App.py().callAttr("locate_now", name, db()).toString())
+                JSONObject(App.py().callAttr("run_check", cfg.toString()).toString())
             }
             if (!res.optBoolean("ok")) { info.text = getString(R.string.login_error, res.optString("error")); return@launch }
-            if (!res.optBoolean("found")) { info.text = getString(R.string.not_found); return@launch }
-            showLocated(name, res.getDouble("lat"), res.getDouble("lon"), res.getLong("time"), res.optInt("accuracy"))
+            res.optJSONArray("events")?.let { evs ->
+                for (i in 0 until evs.length())
+                    Notifications.notifyEvent(this@MainActivity, evs.getJSONObject(i), prefs)
+            }
+            val lo = res.optJSONObject("locations")?.optJSONObject(name)
+            if (lo == null) { info.text = getString(R.string.not_found); return@launch }
+            showLocated(name, lo.getDouble("lat"), lo.getDouble("lon"), lo.getLong("time"), lo.optInt("accuracy"))
             drawTrail(name)
         }
+    }
+
+    private fun pickLanguage() {
+        val tags = arrayOf("hr", "en")
+        val names = arrayOf("Hrvatski", "English")
+        AlertDialog.Builder(this).setTitle(getString(R.string.lang_title))
+            .setItems(names) { _, i ->
+                prefs.language = tags[i]
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tags[i]))
+            }.show()
     }
 
     private fun showLocated(name: String, lat: Double, lon: Double, time: Long, acc: Int) {

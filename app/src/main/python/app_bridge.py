@@ -144,8 +144,14 @@ def stop_sound(name: str) -> str:
 
 # -------------------------------------------------------------------- check cycle
 def run_check(config_json: str) -> str:
-    """Per-zone enter/exit geofencing. Each zone: {lat,lon,radius_m,label,kind,
-    alert_enter,alert_exit}; kind in {safe,nogo}."""
+    """State-based geofencing (fixes the 'already outside at setup' case) + leash.
+
+    config = { db_path, locate_timeout_seconds, alert_cooldown_seconds,
+               phone_lat, phone_lon, only (optional tracker name),
+               trackers:[{name, zones:[{lat,lon,radius_m,label,kind,alert_enter,
+               alert_exit}], leash:{enabled,max_distance_m}}], email, push }
+    Returns { ok, events, locations:{name:{lat,lon,time,accuracy}} }.
+    """
     try:
         from findhub_guard import finder, notifier
         from findhub_guard.geofence import haversine_m
@@ -154,17 +160,24 @@ def run_check(config_json: str) -> str:
         cfg = json.loads(config_json)
         store = Store(cfg["db_path"])
         timeout = int(cfg.get("locate_timeout_seconds", 60))
+        cooldown = int(cfg.get("alert_cooldown_seconds", 1800))
         email_cfg = cfg.get("email") or {}
         push_cfg = cfg.get("push") or {}
+        only = cfg.get("only")
+        phone_lat = cfg.get("phone_lat")
+        phone_lon = cfg.get("phone_lon")
 
         name_to_id = dict(finder.list_trackers())
         events = []
+        locations = {}
 
         for t in cfg.get("trackers", []):
             name = t["name"]
+            if only and name != only:
+                continue
             zones = t.get("zones") or []
             cid = name_to_id.get(name)
-            if not cid or not zones:
+            if not cid:
                 continue
             store.set_canonic_id(name, cid)
 
@@ -173,45 +186,75 @@ def run_check(config_json: str) -> str:
             if fix is None:
                 continue
             store.update_location(name, fix.lat, fix.lon, fix.time, fix.accuracy)
-            store.add_event(name, "ping", "", "", fix.lat, fix.lon, 0, "Auto provjera")
+            store.add_event(name, "ping", "", "", fix.lat, fix.lon, 0, "Provjera")
+            locations[name] = {"lat": fix.lat, "lon": fix.lon,
+                               "time": fix.time, "accuracy": round(fix.accuracy)}
+            now = int(time.time())
 
+            # ---------------- zones (state-based) ----------------
             for z in zones:
                 label = z.get("label", "Zona")
                 kind = z.get("kind", "safe")
                 dist = haversine_m(fix.lat, fix.lon, float(z["lat"]), float(z["lon"]))
-                inside_now = dist <= float(z["radius_m"])
+                inside = dist <= float(z["radius_m"])
+                bad = (kind == "safe" and not inside) or (kind == "nogo" and inside)
 
                 st = store.get_zone_state(name, label)
-                if st is None:
-                    store.set_zone_state(name, label, inside_now, 0)
-                    continue
-                prev_inside = bool(st["inside"])
-                if inside_now == prev_inside:
-                    continue
+                prev_bad = bool(st["inside"]) if st else False
+                last_alert = int(st["last_alert"]) if st else 0
 
-                now = int(time.time())
-                store.set_zone_state(name, label, inside_now, now)
+                if bad:
+                    fire = (not prev_bad) or (now - last_alert >= cooldown)
+                    if fire:
+                        if kind == "safe" and z.get("alert_exit", True):
+                            _emit(events, store, email_cfg, push_cfg, name, "exit",
+                                  label, kind, fix, dist, f"Izašao iz zone '{label}'")
+                            last_alert = now
+                        elif kind == "nogo" and z.get("alert_enter", True):
+                            _emit(events, store, email_cfg, push_cfg, name, "enter",
+                                  label, kind, fix, dist, f"Ušao u NO-GO zonu '{label}'")
+                            last_alert = now
+                    store.set_zone_state(name, label, True, last_alert)
+                else:
+                    if prev_bad:
+                        if kind == "safe" and z.get("alert_enter", True):
+                            _emit(events, store, email_cfg, push_cfg, name, "enter",
+                                  label, kind, fix, dist, f"Vratio se u zonu '{label}'")
+                        elif kind == "nogo" and z.get("alert_exit", True):
+                            _emit(events, store, email_cfg, push_cfg, name, "exit",
+                                  label, kind, fix, dist, f"Izašao iz NO-GO zone '{label}'")
+                    store.set_zone_state(name, label, False, last_alert)
 
-                if inside_now and z.get("alert_enter", kind == "nogo"):
-                    msg = f"Ušao u zonu '{label}'" + (" — NO-GO!" if kind == "nogo" else "")
-                    ev = {"name": name, "type": "enter", "zone": label, "kind": kind,
-                          "lat": fix.lat, "lon": fix.lon, "time": fix.time,
-                          "maps": notifier.maps_link(fix.lat, fix.lon)}
-                    events.append(ev)
-                    store.add_event(name, "enter", label, kind, fix.lat, fix.lon, dist, msg)
-                    _notify(email_cfg, push_cfg, ev, msg)
-                elif (not inside_now) and z.get("alert_exit", kind == "safe"):
-                    msg = f"Izašao iz zone '{label}'"
-                    ev = {"name": name, "type": "exit", "zone": label, "kind": kind,
-                          "lat": fix.lat, "lon": fix.lon, "time": fix.time,
-                          "distance": round(dist), "maps": notifier.maps_link(fix.lat, fix.lon)}
-                    events.append(ev)
-                    store.add_event(name, "exit", label, kind, fix.lat, fix.lon, dist, msg)
-                    _notify(email_cfg, push_cfg, ev, msg)
+            # ---------------- leash (distance from phone) ----------------
+            leash = t.get("leash") or {}
+            if leash.get("enabled") and phone_lat is not None and phone_lon is not None:
+                d = haversine_m(fix.lat, fix.lon, float(phone_lat), float(phone_lon))
+                bad = d > float(leash.get("max_distance_m", 100))
+                st = store.get_zone_state(name, "__leash__")
+                prev_bad = bool(st["inside"]) if st else False
+                last_alert = int(st["last_alert"]) if st else 0
+                if bad:
+                    if (not prev_bad) or (now - last_alert >= cooldown):
+                        _emit(events, store, email_cfg, push_cfg, name, "leash",
+                              "", "", fix, d, f"Dalje od tebe: {d:.0f} m")
+                        last_alert = now
+                    store.set_zone_state(name, "__leash__", True, last_alert)
+                else:
+                    store.set_zone_state(name, "__leash__", False, last_alert)
 
-        return json.dumps({"ok": True, "events": events})
+        return json.dumps({"ok": True, "events": events, "locations": locations})
     except Exception as exc:  # noqa: BLE001
         return json.dumps({"ok": False, "error": f"{exc}", "trace": traceback.format_exc()})
+
+
+def _emit(events, store, email_cfg, push_cfg, name, etype, label, kind, fix, dist, msg):
+    from findhub_guard import notifier
+    ev = {"name": name, "type": etype, "zone": label, "kind": kind,
+          "lat": fix.lat, "lon": fix.lon, "time": fix.time,
+          "distance": round(dist), "maps": notifier.maps_link(fix.lat, fix.lon)}
+    events.append(ev)
+    store.add_event(name, etype, label, kind, fix.lat, fix.lon, dist, msg)
+    _notify(email_cfg, push_cfg, ev, msg)
 
 
 def _notify(email_cfg, push_cfg, ev, msg):

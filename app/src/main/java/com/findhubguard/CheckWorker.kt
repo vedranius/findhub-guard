@@ -15,12 +15,12 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 
 class CheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
-
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
             val prefs = Prefs(applicationContext)
             val dbPath = File(applicationContext.filesDir, "findhub_guard.db").absolutePath
-            val cfg = prefs.buildCheckConfig(dbPath)
+            val phone = Loc.last(applicationContext)
+            val cfg = prefs.buildCheckConfig(dbPath, phone?.first, phone?.second)
             val res = JSONObject(App.py().callAttr("run_check", cfg.toString()).toString())
             if (res.optBoolean("ok")) {
                 val events = res.getJSONArray("events")
@@ -28,25 +28,18 @@ class CheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
                     Notifications.notifyEvent(applicationContext, events.getJSONObject(i), prefs)
             }
             Result.success()
-        } catch (e: Exception) {
-            Result.retry()
-        }
+        } catch (e: Exception) { Result.retry() }
     }
-
     companion object {
-        private const val PERIODIC = "fhg_periodic"
-        private const val ONCE = "fhg_once"
-
+        private const val PERIODIC = "fhg_periodic"; private const val ONCE = "fhg_once"
         fun schedule(ctx: Context, intervalSeconds: Long) {
             val minutes = (intervalSeconds / 60).coerceAtLeast(15)
             val req = PeriodicWorkRequestBuilder<CheckWorker>(minutes, TimeUnit.MINUTES).build()
-            WorkManager.getInstance(ctx)
-                .enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.UPDATE, req)
+            WorkManager.getInstance(ctx).enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.UPDATE, req)
         }
-
         fun runOnce(ctx: Context) {
-            val req = OneTimeWorkRequestBuilder<CheckWorker>().build()
-            WorkManager.getInstance(ctx).enqueueUniqueWork(ONCE, ExistingWorkPolicy.REPLACE, req)
+            WorkManager.getInstance(ctx).enqueueUniqueWork(ONCE, ExistingWorkPolicy.REPLACE,
+                OneTimeWorkRequestBuilder<CheckWorker>().build())
         }
     }
 }
