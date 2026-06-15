@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">FindHub Guard</string>
+    <string name="login_step1">Prijavi se Google računom…</string>
+    <string name="login_step2">Dohvaćam ključ za dekripciju (prijavi se ponovno ako treba)…</string>
+    <string name="login_exchanging">Razmjenjujem token…</string>
+    <string name="login_deriving">Izračunavam ključ…</string>
+    <string name="login_error">Greška: %1$s</string>
+    <string name="radius_fmt">Radijus: %1$d m</string>
+    <string name="interval_fmt">Provjera svakih: %1$d min</string>
+    <string name="saved">Spremljeno i zakazano</string>
+    <string name="checking">Provjeravam sad…</string>
+    <string name="tracker_error">Ne mogu dohvatiti uređaje: %1$s</string>
+</resources>
