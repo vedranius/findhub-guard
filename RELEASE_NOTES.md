@@ -1,34 +1,27 @@
-# FindHub Guard 1.3.1
+# FindHub Guard 1.3.2
 
-Ispravci: ažuriranje bez brisanja, pad na Timelineu, log padova, i pouzdaniji
-leash/pozadina.
+Popravak pada Timelinea, klik na notifikaciju, i pouzdanije pozadinske provjere.
 
 ## Popravljeno
-- **Ažuriranje bez brisanja + postavke ostaju.** Uzrok je bio što je svaki build
-  potpisivan *drugim* ključem, pa je Android odbijao update. Sada se potpisuje
-  **fiksnim ključem**, pa budući updateovi idu preko stare verzije i čuvaju
-  postavke.
-  > ⚠️ **Jednokratno:** baš ovu verziju (1.3.1) moraš još jednom instalirati
-  > **nakon brisanja stare** (prelazak sa starog na fiksni ključ). Od 1.3.1
-  > nadalje sve ide preko, bez brisanja.
-- **Timeline više ne ruši aplikaciju.** Uzrok: zumiranje karte prije nego je
-  iscrtana. Sada je sigurno (zumira tek kad je karta spremna, uz zaštitu).
-- **Leash sada radi u pozadini.** Dodao sam jasan prekidač **„Praćenje:
-  UKLJUČENO/ISKLJUČENO"** i app sam pokreće praćenje pri otvaranju ako je bilo
-  uključeno. Leash/geofence provjere idu kroz foreground servis u pozadini.
+- **Timeline više ne ruši app.** Pravi uzrok (iz tvog crash-loga): ekran
+  **TimelineActivity nije bio registriran u manifestu**. Sada jest. Hvala
+  crash-logu što je to točno pokazao.
+- **Klik na notifikaciju otvara aplikaciju.** Prije nije imala „akciju otvaranja".
+- **Pozadinske provjere pouzdanije:**
+  - **WorkManager backup (svakih ~15 min)** radi uz foreground servis — pa čak i
+    ako MIUI ubije servis, provjere se i dalje izvršavaju.
+  - **Wakelock** tijekom svake provjere (da CPU ne zaspe usred pinganja).
 
-## Novo
-- **Log padova/grešaka** (u izborniku **Log**, dolje) — bilježi padove i greške
-  (i Python greške iz pozadine), s gumbima **Kopiraj** i **Obriši**. Ako se nešto
-  sruši, kopiraj log i pošalji.
+## Zašto su prije notifikacije dolazile tek nakon otvaranja appa
+Pad na Timelineu rušio je cijeli proces (i servis s njim). Ponovno otvaranje
+appa je pokretalo servis pa su provjere kretale. Sad kad Timeline ne ruši i
+postoji backup radnik, provjere idu i u pozadini.
 
-## Xiaomi/MIUI — bitno za pozadinu
-Osim „bez ograničenja" baterije i zaključavanja aplikacije, na MIUI uključi i
-**Autostart** za FindHub Guard (Postavke → Aplikacije → Dozvole → Autostart).
-Bez toga MIUI ubija servis kad zatvoriš app. Provjeri da je prekidač
-**„Praćenje: UKLJUČENO"** i da vidiš trajnu obavijest „praćenje aktivno".
+## I dalje za MIUI/Xiaomi
+Uključi **Autostart** za aplikaciju + „bez ograničenja" baterije, i provjeri da je
+prekidač **„Praćenje: UKLJUČENO"** te da vidiš trajnu obavijest „praćenje aktivno".
+Googleov rate-limit (~par sati po tagu) i dalje ograničava svježinu lokacija.
 
-## Instalacija (ovaj put)
-1. **Obriši** staru verziju s mobitela (jednokratno, zbog promjene ključa).
-2. U **Releases** preuzmi `FindHubGuard-v1.3.1.apk` (Latest) i instaliraj.
-Od sljedeće verzije: samo instaliraš preko, bez brisanja.
+## Instalacija
+Ovo se instalira **preko 1.3.1** bez brisanja (isti ključ). Skini
+`FindHubGuard-v1.3.2.apk` iz Releases (Latest).

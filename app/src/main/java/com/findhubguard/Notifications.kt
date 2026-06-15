@@ -2,6 +2,8 @@ package com.findhubguard
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Intent
 import android.content.Context
 import android.media.RingtoneManager
 import android.net.Uri
@@ -61,8 +63,12 @@ object Notifications {
         }
         val text = "${ev.optDouble("lat")}, ${ev.optDouble("lon")}"
 
+        val open = PendingIntent.getActivity(ctx, 0,
+            Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val b = NotificationCompat.Builder(ctx, channelId(name, chType))
             .setSmallIcon(android.R.drawable.ic_dialog_map)
+            .setContentIntent(open)
             .setContentTitle(title).setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText("$text\n${ev.optString("maps")}"))
             .setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true)

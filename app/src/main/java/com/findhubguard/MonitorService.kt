@@ -33,6 +33,7 @@ class MonitorService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
             Prefs(this).monitoring = false
+            CheckWorker.cancel(this)
             stopSelf()
             return START_NOT_STICKY
         }
@@ -44,8 +45,11 @@ class MonitorService : Service() {
 
     private suspend fun loop() {
         val prefs = Prefs(applicationContext)
+        val pm = getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
         while (scope.isActive) {
+            val wl = pm.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "fhg:check")
             try {
+                wl.acquire(90_000)
                 val db = File(applicationContext.filesDir, "findhub_guard.db").absolutePath
                 val phone = Loc.last(applicationContext)
                 val cfg = prefs.buildCheckConfig(db, phone?.first, phone?.second)
@@ -60,6 +64,8 @@ class MonitorService : Service() {
                 }
             } catch (e: Exception) {
                 CrashLog.note(applicationContext, "service-loop", e.toString())
+            } finally {
+                try { if (wl.isHeld) wl.release() } catch (_: Exception) {}
             }
             delay(prefs.intervalSeconds.coerceAtLeast(60).toLong() * 1000)
         }
@@ -101,6 +107,8 @@ class MonitorService : Service() {
         fun start(ctx: android.content.Context) {
             androidx.core.content.ContextCompat.startForegroundService(
                 ctx, Intent(ctx, MonitorService::class.java))
+            // Backup: WorkManager periodic (15-min floor) in case the OS kills the service.
+            CheckWorker.schedule(ctx, 900)
         }
     }
 }

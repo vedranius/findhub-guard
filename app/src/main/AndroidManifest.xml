@@ -35,6 +35,7 @@
             android:exported="false" />
         <activity android:name=".TrackerSettingsActivity" android:exported="false" />
         <activity android:name=".LogActivity" android:exported="false" />
+        <activity android:name=".TimelineActivity" android:exported="false" />
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
             android:enabled="false" android:exported="false">
