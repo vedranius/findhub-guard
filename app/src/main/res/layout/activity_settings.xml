@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="16dp">
+        <TextView android:id="@+id/title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="20sp" android:textStyle="bold" android:paddingBottom="12dp"/>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/type_label"/>
+        <RadioGroup android:id="@+id/type" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <RadioButton android:id="@+id/typeObject" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/type_object"/>
+            <RadioButton android:id="@+id/typePet" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/type_pet"/>
+        </RadioGroup>
+        <EditText android:id="@+id/species" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/species_hint"/>
+
+        <Switch android:id="@+id/notifyEnter" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/notify_enter" android:paddingTop="12dp"/>
+        <Switch android:id="@+id/notifyExit" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/notify_exit"/>
+
+        <Button android:id="@+id/soundEnter" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="12dp"/>
+        <Button android:id="@+id/soundExit" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+
+        <Button android:id="@+id/save" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/save_btn" android:layout_marginTop="16dp"/>
+    </LinearLayout>
+</ScrollView>

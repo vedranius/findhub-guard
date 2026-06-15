@@ -2,7 +2,6 @@ package com.findhubguard
 
 import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -12,14 +11,19 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.SeekBar
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -29,6 +33,8 @@ import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polygon
+import org.osmdroid.views.overlay.Polyline
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -42,35 +48,36 @@ class MainActivity : AppCompatActivity() {
     private lateinit var intervalBar: SeekBar
     private lateinit var radiusLabel: TextView
     private lateinit var intervalLabel: TextView
-    private lateinit var zonesLabel: TextView
     private lateinit var info: TextView
+    private lateinit var zoneList: LinearLayout
+    private lateinit var liveBtn: Button
     private lateinit var prefs: Prefs
 
     private val scope = CoroutineScope(Dispatchers.Main)
-    private var center = GeoPoint(45.8150, 15.9819)
     private var radiusM = 200.0
     private var trackerNames = listOf<String>()
-    private val workingZones = mutableListOf<DoubleArray>()   // [lat, lon, radius]
+    private var workingZones = JSONArray()
     private val zoneOverlays = mutableListOf<Polygon>()
     private var locatedMarker: Marker? = null
+    private var trail: Polyline? = null
     private val lastLocated = HashMap<String, GeoPoint>()
+    private var liveOn = false
     private val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+
+    private fun db() = File(filesDir, "findhub_guard.db").absolutePath
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         prefs = Prefs(this)
-
-        if (Build.VERSION.SDK_INT >= 33) {
-            ActivityCompat.requestPermissions(
-                this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-        }
+        if (Build.VERSION.SDK_INT >= 33)
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
 
         map = findViewById(R.id.map)
         map.setTileSource(TileSourceFactory.MAPNIK)
         map.setMultiTouchControls(true)
         map.controller.setZoom(15.0)
-        map.controller.setCenter(center)
+        map.controller.setCenter(GeoPoint(45.8150, 15.9819))
 
         spinner = findViewById(R.id.spinner)
         search = findViewById(R.id.search)
@@ -78,64 +85,120 @@ class MainActivity : AppCompatActivity() {
         intervalBar = findViewById(R.id.interval)
         radiusLabel = findViewById(R.id.radiusLabel)
         intervalLabel = findViewById(R.id.intervalLabel)
-        zonesLabel = findViewById(R.id.zonesLabel)
         info = findViewById(R.id.info)
+        zoneList = findViewById(R.id.zoneList)
+        liveBtn = findViewById(R.id.live)
 
         radiusBar.max = 4950
         radiusBar.progress = (radiusM - 50).toInt()
         intervalBar.max = 345
         intervalBar.progress = (prefs.intervalSeconds / 60 - 15).coerceIn(0, 345)
         updateLabels()
-
         radiusBar.setOnSeekBarChangeListener(bar { radiusM = (50 + radiusBar.progress).toDouble(); updateLabels() })
         intervalBar.setOnSeekBarChangeListener(bar { updateLabels() })
 
         findViewById<Button>(R.id.btnSearch).setOnClickListener { doSearch() }
-        findViewById<Button>(R.id.addZone).setOnClickListener { addZoneAtCenter() }
-        findViewById<Button>(R.id.undoZone).setOnClickListener { removeLastZone() }
+        findViewById<Button>(R.id.addZone).setOnClickListener { addZoneDialog() }
         findViewById<Button>(R.id.checkNow).setOnClickListener { checkNow() }
         findViewById<Button>(R.id.ring).setOnClickListener { ring(true) }
         findViewById<Button>(R.id.ring).setOnLongClickListener { ring(false); true }
         findViewById<Button>(R.id.navigate).setOnClickListener { navigate() }
         findViewById<Button>(R.id.save).setOnClickListener { save() }
+        findViewById<Button>(R.id.settings).setOnClickListener { openSettings() }
+        findViewById<Button>(R.id.log).setOnClickListener {
+            startActivity(Intent(this, LogActivity::class.java))
+        }
+        liveBtn.setOnClickListener { toggleLive() }
 
         loadTrackers()
     }
 
     private fun intervalMinutes() = 15 + intervalBar.progress
-
     private fun updateLabels() {
         radiusLabel.text = getString(R.string.radius_fmt, radiusM.toInt())
         intervalLabel.text = getString(R.string.interval_fmt, intervalMinutes())
-        zonesLabel.text = getString(R.string.zones_fmt, workingZones.size)
     }
+
+    // ---------------------------------------------------------------- zones
+    private fun zoneColor(kind: String) =
+        if (kind == "nogo") 0xFFD32F2F.toInt() else 0xFF00897B.toInt()
 
     private fun drawZones() {
         zoneOverlays.forEach { map.overlays.remove(it) }
         zoneOverlays.clear()
-        for (z in workingZones) {
+        for (i in 0 until workingZones.length()) {
+            val z = workingZones.getJSONObject(i)
+            val col = zoneColor(z.optString("kind", "safe"))
             val c = Polygon().apply {
-                points = Polygon.pointsAsCircle(GeoPoint(z[0], z[1]), z[2])
-                fillPaint.color = 0x3300897B
-                outlinePaint.color = 0xFF00897B.toInt()
+                points = Polygon.pointsAsCircle(
+                    GeoPoint(z.getDouble("lat"), z.getDouble("lon")), z.getDouble("radius_m"))
+                fillPaint.color = (0x33000000.toInt()) or (col and 0x00FFFFFF)
+                outlinePaint.color = col
                 outlinePaint.strokeWidth = 4f
             }
-            zoneOverlays.add(c)
-            map.overlays.add(c)
+            zoneOverlays.add(c); map.overlays.add(c)
         }
         map.invalidate()
     }
 
-    private fun addZoneAtCenter() {
-        val c = map.mapCenter
-        workingZones.add(doubleArrayOf(c.latitude, c.longitude, radiusM))
-        drawZones(); updateLabels()
+    private fun refreshZoneList() {
+        zoneList.removeAllViews()
+        for (i in 0 until workingZones.length()) {
+            val z = workingZones.getJSONObject(i)
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            val label = z.optString("label", "Zona")
+            val kind = if (z.optString("kind") == "nogo") "NO-GO" else "safe"
+            val tv = TextView(this).apply {
+                text = "• $label  ($kind, ${z.getDouble("radius_m").toInt()} m)"
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val del = Button(this).apply {
+                text = "✕"
+                setOnClickListener { removeZone(i) }
+            }
+            row.addView(tv); row.addView(del)
+            zoneList.addView(row)
+        }
     }
 
-    private fun removeLastZone() {
-        if (workingZones.isNotEmpty()) { workingZones.removeAt(workingZones.size - 1); drawZones(); updateLabels() }
+    private fun addZoneDialog() {
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(40, 20, 40, 0)
+        }
+        val label = EditText(this).apply { hint = getString(R.string.zone_label_hint) }
+        val group = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
+        val safe = RadioButton(this).apply { text = getString(R.string.zone_safe); id = 1 }
+        val nogo = RadioButton(this).apply { text = getString(R.string.zone_nogo); id = 2 }
+        group.addView(safe); group.addView(nogo); group.check(1)
+        container.addView(label); container.addView(group)
+
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.add_zone_title, radiusM.toInt()))
+            .setView(container)
+            .setPositiveButton(getString(R.string.add)) { _, _ ->
+                val c = map.mapCenter
+                val isNogo = group.checkedRadioButtonId == 2
+                val z = JSONObject().apply {
+                    put("lat", c.latitude); put("lon", c.longitude); put("radius_m", radiusM)
+                    put("label", label.text.toString().ifBlank { getString(R.string.zone_default) })
+                    put("kind", if (isNogo) "nogo" else "safe")
+                    put("alert_enter", if (isNogo) true else true)
+                    put("alert_exit", if (isNogo) false else true)
+                }
+                workingZones.put(z); drawZones(); refreshZoneList()
+            }
+            .setNegativeButton(getString(R.string.cancel), null)
+            .show()
     }
 
+    private fun removeZone(index: Int) {
+        val n = JSONArray()
+        for (i in 0 until workingZones.length()) if (i != index) n.put(workingZones.getJSONObject(i))
+        workingZones = n; drawZones(); refreshZoneList()
+    }
+
+    // ------------------------------------------------------------- trackers
     private fun loadTrackers() {
         scope.launch {
             val res = withContext(Dispatchers.IO) {
@@ -160,42 +223,34 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun onTrackerSelected(name: String) {
-        workingZones.clear()
-        val arr = prefs.getZones(name)
-        for (i in 0 until arr.length()) {
-            val o = arr.getJSONObject(i)
-            workingZones.add(doubleArrayOf(o.getDouble("lat"), o.getDouble("lon"), o.getDouble("radius_m")))
-        }
-        drawZones(); updateLabels()
+        workingZones = prefs.getZones(name)
+        drawZones(); refreshZoneList()
         locatedMarker?.let { map.overlays.remove(it); locatedMarker = null }
+        trail?.let { map.overlays.remove(it); trail = null }
         val p = lastLocated[name]
-        info.text = if (p != null) "${p.latitude}, ${p.longitude}"
-                    else getString(R.string.no_location_yet)
-        if (workingZones.isNotEmpty()) {
-            map.controller.setCenter(GeoPoint(workingZones[0][0], workingZones[0][1]))
-        } else if (p != null) {
-            map.controller.setCenter(p)
+        info.text = if (p != null) "${p.latitude}, ${p.longitude}" else getString(R.string.no_location_yet)
+        if (workingZones.length() > 0) {
+            val z = workingZones.getJSONObject(0)
+            map.controller.setCenter(GeoPoint(z.getDouble("lat"), z.getDouble("lon")))
         }
+        drawTrail(name)
     }
 
     private fun selectedTracker(): String? =
         (spinner.selectedItem as? String) ?: trackerNames.firstOrNull()
 
+    // --------------------------------------------------------------- locate
     private fun checkNow() {
         val name = selectedTracker() ?: return
         info.text = getString(R.string.locating)
         scope.launch {
             val res = withContext(Dispatchers.IO) {
-                JSONObject(App.py().callAttr("locate_now", name).toString())
+                JSONObject(App.py().callAttr("locate_now", name, db()).toString())
             }
-            if (!res.optBoolean("ok")) {
-                info.text = getString(R.string.login_error, res.optString("error")); return@launch
-            }
-            if (!res.optBoolean("found")) {
-                info.text = getString(R.string.not_found); return@launch
-            }
-            showLocated(name, res.getDouble("lat"), res.getDouble("lon"),
-                res.getLong("time"), res.optInt("accuracy"))
+            if (!res.optBoolean("ok")) { info.text = getString(R.string.login_error, res.optString("error")); return@launch }
+            if (!res.optBoolean("found")) { info.text = getString(R.string.not_found); return@launch }
+            showLocated(name, res.getDouble("lat"), res.getDouble("lon"), res.getLong("time"), res.optInt("accuracy"))
+            drawTrail(name)
         }
     }
 
@@ -210,6 +265,41 @@ class MainActivity : AppCompatActivity() {
         info.text = getString(R.string.last_ping_fmt, fmt.format(Date(time * 1000)), acc, lat, lon)
     }
 
+    private fun drawTrail(name: String) {
+        scope.launch {
+            val res = withContext(Dispatchers.IO) {
+                JSONObject(App.py().callAttr("history", db(), name, 30).toString())
+            }
+            if (!res.optBoolean("ok")) return@launch
+            val arr = res.optJSONArray("events") ?: return@launch
+            val pts = ArrayList<GeoPoint>()
+            for (i in 0 until arr.length()) {
+                val e = arr.getJSONObject(i)
+                if (e.optString("type") == "ping" && !e.isNull("lat"))
+                    pts.add(GeoPoint(e.getDouble("lat"), e.getDouble("lon")))
+            }
+            trail?.let { map.overlays.remove(it) }
+            if (pts.size >= 2) {
+                val pl = Polyline().apply { setPoints(pts); outlinePaint.strokeWidth = 5f
+                    outlinePaint.color = 0xFF3949AB.toInt() }
+                trail = pl; map.overlays.add(pl); map.invalidate()
+            }
+        }
+    }
+
+    // ----------------------------------------------------------------- live
+    private fun toggleLive() {
+        liveOn = !liveOn
+        liveBtn.text = getString(if (liveOn) R.string.live_on else R.string.live_off)
+        if (liveOn) scope.launch {
+            while (liveOn) {
+                checkNow()
+                delay(45_000)
+            }
+        }
+    }
+
+    // ----------------------------------------------------------------- misc
     private fun ring(start: Boolean) {
         val name = selectedTracker() ?: return
         Toast.makeText(this, if (start) getString(R.string.ringing) else getString(R.string.ring_stop), Toast.LENGTH_SHORT).show()
@@ -217,17 +307,22 @@ class MainActivity : AppCompatActivity() {
             val res = withContext(Dispatchers.IO) {
                 JSONObject(App.py().callAttr(if (start) "play_sound" else "stop_sound", name).toString())
             }
-            if (!res.optBoolean("ok"))
-                Toast.makeText(this@MainActivity, res.optString("error"), Toast.LENGTH_LONG).show()
+            if (!res.optBoolean("ok")) Toast.makeText(this@MainActivity, res.optString("error"), Toast.LENGTH_LONG).show()
         }
     }
 
     private fun navigate() {
         val name = selectedTracker() ?: return
-        val p = lastLocated[name]
-        if (p == null) { Toast.makeText(this, getString(R.string.navigate_need_check), Toast.LENGTH_SHORT).show(); return }
-        val uri = Uri.parse("https://www.google.com/maps/dir/?api=1&destination=${p.latitude},${p.longitude}")
-        startActivity(Intent(Intent.ACTION_VIEW, uri))
+        val p = lastLocated[name] ?: run {
+            Toast.makeText(this, getString(R.string.navigate_need_check), Toast.LENGTH_SHORT).show(); return
+        }
+        startActivity(Intent(Intent.ACTION_VIEW,
+            Uri.parse("https://www.google.com/maps/dir/?api=1&destination=${p.latitude},${p.longitude}")))
+    }
+
+    private fun openSettings() {
+        val name = selectedTracker() ?: return
+        startActivity(Intent(this, TrackerSettingsActivity::class.java).putExtra("name", name))
     }
 
     private fun doSearch() {
@@ -239,21 +334,14 @@ class MainActivity : AppCompatActivity() {
                 catch (e: Exception) { null }
             }
             if (hit != null) {
-                map.controller.animateTo(GeoPoint(hit.latitude, hit.longitude))
-                map.controller.setZoom(16.0)
-            } else {
-                Toast.makeText(this@MainActivity, getString(R.string.search_none), Toast.LENGTH_SHORT).show()
-            }
+                map.controller.animateTo(GeoPoint(hit.latitude, hit.longitude)); map.controller.setZoom(16.0)
+            } else Toast.makeText(this@MainActivity, getString(R.string.search_none), Toast.LENGTH_SHORT).show()
         }
     }
 
     private fun save() {
         val name = selectedTracker() ?: return
-        val arr = JSONArray()
-        for (z in workingZones) arr.put(JSONObject().apply {
-            put("lat", z[0]); put("lon", z[1]); put("radius_m", z[2])
-        })
-        prefs.setZones(name, arr)
+        prefs.setZones(name, workingZones)
         prefs.intervalSeconds = intervalMinutes() * 60
         CheckWorker.schedule(this, prefs.intervalSeconds.toLong())
         Toast.makeText(this, getString(R.string.saved), Toast.LENGTH_SHORT).show()
@@ -266,5 +354,5 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onResume() { super.onResume(); map.onResume() }
-    override fun onPause() { super.onPause(); map.onPause() }
+    override fun onPause() { super.onPause(); map.onPause(); liveOn = false }
 }

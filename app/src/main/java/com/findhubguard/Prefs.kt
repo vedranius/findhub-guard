@@ -4,7 +4,7 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** SharedPreferences-backed config. Each tracker can have MULTIPLE geofence zones. */
+/** Config store. Zones carry label/kind/alert flags; each tracker has meta + sounds. */
 class Prefs(ctx: Context) {
     private val sp = ctx.getSharedPreferences("fhg", Context.MODE_PRIVATE)
 
@@ -12,35 +12,45 @@ class Prefs(ctx: Context) {
         get() = sp.getInt("interval", 1800)
         set(v) = sp.edit().putInt("interval", v).apply()
 
-    /** All zones: { trackerName: [ {lat,lon,radius_m}, ... ] }. */
-    private fun all(): JSONObject = JSONObject(sp.getString("zones", "{}") ?: "{}")
-
-    fun getZones(name: String): JSONArray = all().optJSONArray(name) ?: JSONArray()
-
+    // ---- zones: { name: [ {lat,lon,radius_m,label,kind,alert_enter,alert_exit} ] }
+    private fun allZones(): JSONObject = JSONObject(sp.getString("zones", "{}") ?: "{}")
+    fun getZones(name: String): JSONArray = allZones().optJSONArray(name) ?: JSONArray()
     fun setZones(name: String, zones: JSONArray) {
-        val a = all(); a.put(name, zones)
+        val a = allZones(); a.put(name, zones)
         sp.edit().putString("zones", a.toString()).apply()
+    }
+
+    // ---- per-tracker meta: type/species/notify toggles/sounds
+    private fun allMeta(): JSONObject = JSONObject(sp.getString("meta", "{}") ?: "{}")
+    fun getMeta(name: String): JSONObject {
+        val m = allMeta().optJSONObject(name) ?: JSONObject()
+        if (!m.has("type")) m.put("type", "object")        // object | pet
+        if (!m.has("species")) m.put("species", "")        // pas | mačka | ...
+        if (!m.has("notifyEnter")) m.put("notifyEnter", true)
+        if (!m.has("notifyExit")) m.put("notifyExit", true)
+        if (!m.has("soundEnter")) m.put("soundEnter", "")  // ringtone uri string
+        if (!m.has("soundExit")) m.put("soundExit", "")
+        return m
+    }
+    fun setMeta(name: String, meta: JSONObject) {
+        val a = allMeta(); a.put(name, meta)
+        sp.edit().putString("meta", a.toString()).apply()
     }
 
     fun emailJson(): JSONObject = JSONObject(sp.getString("email", "{}") ?: "{}")
     fun pushJson(): JSONObject = JSONObject(sp.getString("push", "{}") ?: "{}")
 
-    /** Config for app_bridge.run_check(): trackers with their zone lists. */
     fun buildCheckConfig(dbPath: String): JSONObject {
-        val a = all()
+        val z = allZones()
         val trackers = JSONArray()
-        for (name in a.keys()) {
-            val zones = a.getJSONArray(name)
+        for (name in z.keys()) {
+            val zones = z.getJSONArray(name)
             if (zones.length() == 0) continue
-            trackers.put(JSONObject().apply {
-                put("name", name)
-                put("zones", zones)
-            })
+            trackers.put(JSONObject().apply { put("name", name); put("zones", zones) })
         }
         return JSONObject().apply {
             put("db_path", dbPath)
             put("locate_timeout_seconds", 60)
-            put("alert_cooldown_seconds", 1800)
             put("trackers", trackers)
             put("email", emailJson())
             put("push", pushJson())

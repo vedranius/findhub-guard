@@ -1,28 +1,34 @@
-# FindHub Guard 1.1.0
+# FindHub Guard 1.2.0
 
-Samostalna Android aplikacija (jedan APK) koja prati tvoje **Google Find Hub**
-tagove, geofencira ih na karti i javi ti kad uređaj izađe iz dopuštene zone.
+Samostalna Android aplikacija (jedan APK) za praćenje **Google Find Hub** tagova
+s geofencingom, logom i naprednim obavijestima. Inspirirano profi pet-trackerima
+(Tractive: safe/no-go zone, escape alerti, povijest, profil ljubimca).
 
-## Novo u 1.1.0
-- **Lokacija trackera na karti** + „Provjeri sad" sada stvarno locira i pokaže marker.
-- **Info po trackeru:** zadnji ping (vrijeme), točnost, koordinate.
-- **Više geofence zona po trackeru** — dodaj zonu na centar karte, postavi radijus,
-  poništi zadnju. Tracker je „u zoni" ako je unutar **bilo koje** svoje zone.
-- **Pretraga lokacije na karti** (adresa/mjesto) — da lako nađeš gdje crtati zonu.
-- **Zvonjava trackera** (Zvoni; drži za stop) — preko Find Hub mreže.
-- **Navigiraj** — otvara Google Maps navigaciju do zadnje poznate lokacije.
+## Novo u 1.2.0
+- **Safe i No-Go zone** — zelene (sigurne, alarm na izlaz) i crvene (zabranjene,
+  alarm na ulaz). Svaka zona ima **naziv**.
+- **Više zona po trackeru** s popisom (vidi sve zone odabranog trackera, briši pojedinačno).
+- **Alarm i na ULAZ i na IZLAZ** iz zone, po svakom trackeru zasebno.
+- **Vlastiti zvuk po trackeru** — različit zvuk/alarm za ulaz i za izlaz
+  (biraš iz sistemskih zvukova/alarma).
+- **Uključi/isključi obavijesti** po trackeru (ulaz/izlaz zasebno).
+- **Log događaja** — globalni log svih trackera: kada i iz koje zone je izašao/ušao,
+  vrijeme i datum.
+- **Pregled trackera** — zadnji ping (vrijeme + lokacija), zadnji ulaz/izlaz.
+- **Trag lokacija na karti** (povijest zadnjih pingova).
+- **Profil ljubimca** — označi tracker kao Ljubimca + vrsta (pas, mačka…).
+- **Live mod** — ponavlja provjeru svakih 45 s (koliko Google dopusti).
+- Zadržano: pretraga lokacije na karti, zvonjava trackera, navigacija u Maps.
 
-## Što (još) nije moguće
-- **„Mark as lost"** — GoogleFindMyTools to ne podržava.
-- **Precizno UWB navođenje strelicama (kao iOS „Find nearby")** — traži UWB/BLE
-  ranging hardver; mrežni API to ne daje. „Navigiraj" je praktična zamjena.
+## Što i dalje NIJE moguće
+- „Mark as lost" (GoogleFindMyTools to ne podržava).
+- Pravo UWB navođenje strelicama (treba poseban hardver/ranging) — „Navigiraj" je zamjena.
 
-## Glavna ograničenja (i dalje vrijede)
-- Prijava na Google ide jednom, u aplikaciji.
-- Google ograničava osvježavanje lokacije (~svakih nekoliko sati po tagu) — pravi
-  real-time nije moguć; „nema svježe lokacije" znači da mreža tag još nije vidjela.
-- Radi samo s tvojim tagovima; neslužbeno, na sivoj zoni Googleovih uvjeta.
+## Ograničenja (vrijede i dalje)
+- Prijava na Google jednom, u aplikaciji.
+- Google ograničava osvježavanje (~svakih nekoliko sati po tagu) — pa ni Live ni
+  geofence nisu trenutni; „nema svježe lokacije" = mreža tag još nije vidjela.
 
 ## Instalacija
-Preuzmi `FindHubGuard-v1.1.0.apk` ispod, dopusti instalaciju iz nepoznatih izvora
+Preuzmi `FindHubGuard-v1.2.0.apk` ispod, dopusti instalaciju iz nepoznatih izvora
 i instaliraj preko stare verzije.
