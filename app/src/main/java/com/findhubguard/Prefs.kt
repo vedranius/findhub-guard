@@ -4,7 +4,7 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Simple SharedPreferences-backed config store. */
+/** SharedPreferences-backed config. Each tracker can have MULTIPLE geofence zones. */
 class Prefs(ctx: Context) {
     private val sp = ctx.getSharedPreferences("fhg", Context.MODE_PRIVATE)
 
@@ -12,35 +12,29 @@ class Prefs(ctx: Context) {
         get() = sp.getInt("interval", 1800)
         set(v) = sp.edit().putInt("interval", v).apply()
 
-    /** Map of trackerName -> {lat, lon, radius_m} stored as JSON. */
-    fun getFences(): JSONObject =
-        JSONObject(sp.getString("fences", "{}") ?: "{}")
+    /** All zones: { trackerName: [ {lat,lon,radius_m}, ... ] }. */
+    private fun all(): JSONObject = JSONObject(sp.getString("zones", "{}") ?: "{}")
 
-    fun setFence(name: String, lat: Double, lon: Double, radiusM: Double) {
-        val all = getFences()
-        all.put(name, JSONObject().apply {
-            put("lat", lat); put("lon", lon); put("radius_m", radiusM)
-        })
-        sp.edit().putString("fences", all.toString()).apply()
+    fun getZones(name: String): JSONArray = all().optJSONArray(name) ?: JSONArray()
+
+    fun setZones(name: String, zones: JSONArray) {
+        val a = all(); a.put(name, zones)
+        sp.edit().putString("zones", a.toString()).apply()
     }
 
     fun emailJson(): JSONObject = JSONObject(sp.getString("email", "{}") ?: "{}")
-    fun setEmailJson(o: JSONObject) = sp.edit().putString("email", o.toString()).apply()
-
     fun pushJson(): JSONObject = JSONObject(sp.getString("push", "{}") ?: "{}")
-    fun setPushJson(o: JSONObject) = sp.edit().putString("push", o.toString()).apply()
 
-    /** Build the config JSON passed to app_bridge.run_check(). */
+    /** Config for app_bridge.run_check(): trackers with their zone lists. */
     fun buildCheckConfig(dbPath: String): JSONObject {
-        val fences = getFences()
+        val a = all()
         val trackers = JSONArray()
-        for (name in fences.keys()) {
-            val f = fences.getJSONObject(name)
+        for (name in a.keys()) {
+            val zones = a.getJSONArray(name)
+            if (zones.length() == 0) continue
             trackers.put(JSONObject().apply {
                 put("name", name)
-                put("lat", f.getDouble("lat"))
-                put("lon", f.getDouble("lon"))
-                put("radius_m", f.getDouble("radius_m"))
+                put("zones", zones)
             })
         }
         return JSONObject().apply {

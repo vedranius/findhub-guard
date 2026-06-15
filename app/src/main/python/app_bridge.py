@@ -124,15 +124,20 @@ def run_check(config_json: str) -> str:
         email_cfg = cfg.get("email") or {}
         push_cfg = cfg.get("push") or {}
 
+        from findhub_guard.geofence import haversine_m
         name_to_id = dict(finder.list_trackers())
         events = []
 
         for t in cfg.get("trackers", []):
             name = t["name"]
-            store.upsert_fence(name, float(t["lat"]), float(t["lon"]), float(t["radius_m"]))
+            zones = t.get("zones") or []
+            if not zones:
+                continue
             cid = name_to_id.get(name)
             if not cid:
                 continue
+            z0 = zones[0]
+            store.upsert_fence(name, float(z0["lat"]), float(z0["lon"]), float(z0["radius_m"]))
             store.set_canonic_id(name, cid)
 
             fixes = finder.locate(cid, name, timeout_s=timeout)
@@ -141,25 +146,30 @@ def run_check(config_json: str) -> str:
                 continue
             store.update_location(name, fix.lat, fix.lon, fix.time, fix.accuracy)
 
+            # Inside if within ANY zone; otherwise report distance to nearest edge.
+            dists = [(haversine_m(fix.lat, fix.lon, float(z["lat"]), float(z["lon"])),
+                      float(z["radius_m"])) for z in zones]
+            inside_any = any(d <= r for d, r in dists)
+            nearest_d, nearest_r = min(dists, key=lambda dr: dr[0] - dr[1])
+            outside = not inside_any
+
             rec = store.get(name) or {}
-            res = evaluate(fix.lat, fix.lon, rec["fence_lat"], rec["fence_lon"],
-                           rec["fence_radius_m"])
             was_outside = bool(rec.get("outside", 0))
             last_alert = int(rec.get("last_alert_time", 0) or 0)
             now = int(time.time())
 
-            if res.outside:
+            if outside:
                 if (not was_outside) or (now - last_alert >= cooldown):
                     ev = {
                         "name": name, "type": "breach",
                         "lat": fix.lat, "lon": fix.lon, "time": fix.time,
-                        "distance": round(res.distance_m), "radius": round(res.radius_m),
+                        "distance": round(nearest_d), "radius": round(nearest_r),
                         "accuracy": round(fix.accuracy),
                         "maps": notifier.maps_link(fix.lat, fix.lon),
                     }
                     events.append(ev)
-                    store.add_event(name, "breach", fix.lat, fix.lon, res.distance_m,
-                                    f"Izašao iz zone ({res.distance_m:.0f} m)")
+                    store.add_event(name, "breach", fix.lat, fix.lon, nearest_d,
+                                    f"Izašao iz svih zona ({nearest_d:.0f} m)")
                     store.set_outside(name, True, alert_time=now)
                     _notify(email_cfg, push_cfg, ev)
                 else:
@@ -169,7 +179,7 @@ def run_check(config_json: str) -> str:
                     ev = {"name": name, "type": "return", "lat": fix.lat, "lon": fix.lon,
                           "time": fix.time, "maps": notifier.maps_link(fix.lat, fix.lon)}
                     events.append(ev)
-                    store.add_event(name, "return", fix.lat, fix.lon, res.distance_m,
+                    store.add_event(name, "return", fix.lat, fix.lon, nearest_d,
                                     "Vratio se u zonu")
                     _notify(email_cfg, push_cfg, ev)
                 store.set_outside(name, False)
@@ -195,3 +205,54 @@ def _notify(email_cfg, push_cfg, ev):
         notifier.send_push(push_cfg, title, body, ev.get("maps", ""))
     except Exception:  # noqa: BLE001
         pass  # local notification (from Kotlin) is the primary channel
+
+
+# ------------------------------------------------------------- on-demand locate
+def _resolve_id(name: str):
+    from findhub_guard import finder
+    return dict(finder.list_trackers()).get(name)
+
+
+def locate_now(name: str) -> str:
+    """Locate a single tracker right now; returns its current fix for the map."""
+    try:
+        from findhub_guard import finder
+        cid = _resolve_id(name)
+        if not cid:
+            return json.dumps({"ok": False, "error": "tracker not found"})
+        fixes = finder.locate(cid, name, timeout_s=60)
+        fix = finder.newest_coord_fix(fixes)
+        if fix is None:
+            return json.dumps({"ok": True, "found": False})
+        return json.dumps({"ok": True, "found": True, "lat": fix.lat, "lon": fix.lon,
+                           "time": fix.time, "accuracy": round(fix.accuracy)})
+    except Exception as exc:  # noqa: BLE001
+        return json.dumps({"ok": False, "error": f"{exc}", "trace": traceback.format_exc()})
+
+
+# ------------------------------------------------------------------ play sound
+def _sound(name: str, start: bool) -> str:
+    try:
+        cid = _resolve_id(name)
+        if not cid:
+            return json.dumps({"ok": False, "error": "tracker not found"})
+        from Auth.fcm_receiver import FcmReceiver
+        from NovaApi.nova_request import nova_request
+        from NovaApi.scopes import NOVA_ACTION_API_SCOPE
+        if start:
+            from NovaApi.ExecuteAction.PlaySound.start_sound_request import start_sound_request as req
+        else:
+            from NovaApi.ExecuteAction.PlaySound.stop_sound_request import stop_sound_request as req
+        fcm = FcmReceiver().register_for_location_updates(lambda x: None)
+        nova_request(NOVA_ACTION_API_SCOPE, req(cid, fcm))
+        return json.dumps({"ok": True})
+    except Exception as exc:  # noqa: BLE001
+        return json.dumps({"ok": False, "error": f"{exc}", "trace": traceback.format_exc()})
+
+
+def play_sound(name: str) -> str:
+    return _sound(name, True)
+
+
+def stop_sound(name: str) -> str:
+    return _sound(name, False)

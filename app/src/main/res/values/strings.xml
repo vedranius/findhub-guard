@@ -5,9 +5,25 @@
     <string name="login_exchanging">Razmjenjujem token…</string>
     <string name="login_deriving">Izračunavam ključ…</string>
     <string name="login_error">Greška: %1$s</string>
-    <string name="radius_fmt">Radijus: %1$d m</string>
+    <string name="radius_fmt">Radijus nove zone: %1$d m</string>
     <string name="interval_fmt">Provjera svakih: %1$d min</string>
+    <string name="zones_fmt">Zona za ovaj tracker: %1$d</string>
     <string name="saved">Spremljeno i zakazano</string>
-    <string name="checking">Provjeravam sad…</string>
     <string name="tracker_error">Ne mogu dohvatiti uređaje: %1$s</string>
+    <string name="search_hint">Traži lokaciju (adresa, mjesto)…</string>
+    <string name="search_btn">Traži</string>
+    <string name="search_none">Lokacija nije pronađena</string>
+    <string name="add_zone">Dodaj zonu (centar)</string>
+    <string name="undo_zone">Poništi zadnju</string>
+    <string name="check_now">Provjeri sad</string>
+    <string name="ring_btn">Zvoni (drži=stop)</string>
+    <string name="navigate_btn">Navigiraj</string>
+    <string name="save_btn">Spremi</string>
+    <string name="locating">Tražim lokaciju trackera…</string>
+    <string name="not_found">Trackeru trenutno nema svježe lokacije (mreža ga još nije vidjela)</string>
+    <string name="no_location_yet">Nema lokacije — pritisni Provjeri sad</string>
+    <string name="last_ping_fmt">Zadnji ping: %1$s • ±%2$d m\n%3$f, %4$f</string>
+    <string name="ringing">Šaljem zvonjavu…</string>
+    <string name="ring_stop">Zaustavljam zvuk…</string>
+    <string name="navigate_need_check">Prvo Provjeri sad da dobijem lokaciju</string>
 </resources>
