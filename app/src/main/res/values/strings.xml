@@ -58,4 +58,21 @@
 
     <string name="overview_header">Trackers overview</string>
     <string name="log_header">Event log</string>
+    <string name="timeline_btn">Timeline</string>
+    <string name="refresh">Refresh</string>
+    <string name="period_today">Today</string>
+    <string name="period_yesterday">Yesterday</string>
+    <string name="period_day2">2 days ago</string>
+    <string name="period_7d">Last 7 days</string>
+    <string name="period_30d">Last 30 days</string>
+    <string name="period_all">All</string>
+    <string name="timeline_empty">No recorded movement for this period.</string>
+    <string name="timeline_start">Start</string>
+    <string name="timeline_end">End</string>
+    <string name="timeline_count">Points: %1$d</string>
+    <string name="monitoring_title">FindHub Guard — tracking active</string>
+    <string name="monitoring_text">Checking geofences in the background</string>
+    <string name="monitoring_stop">Stop</string>
+    <string name="alert_every_label">Re-alert frequency while outside</string>
+    <string name="alert_every_hint">Re-alert every N minutes (e.g. 5)</string>
 </resources>

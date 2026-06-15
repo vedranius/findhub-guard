@@ -160,7 +160,7 @@ def run_check(config_json: str) -> str:
         cfg = json.loads(config_json)
         store = Store(cfg["db_path"])
         timeout = int(cfg.get("locate_timeout_seconds", 60))
-        cooldown = int(cfg.get("alert_cooldown_seconds", 1800))
+        default_cooldown = int(cfg.get("alert_cooldown_seconds", 1800))
         email_cfg = cfg.get("email") or {}
         push_cfg = cfg.get("push") or {}
         only = cfg.get("only")
@@ -187,6 +187,7 @@ def run_check(config_json: str) -> str:
                 continue
             store.update_location(name, fix.lat, fix.lon, fix.time, fix.accuracy)
             store.add_event(name, "ping", "", "", fix.lat, fix.lon, 0, "Provjera")
+            cooldown = int(t.get("cooldown_seconds", default_cooldown))
             locations[name] = {"lat": fix.lat, "lon": fix.lon,
                                "time": fix.time, "accuracy": round(fix.accuracy)}
             now = int(time.time())
@@ -304,5 +305,15 @@ def overview(db_path: str) -> str:
                 "last_exit": last_exit, "last_enter": last_enter,
             })
         return json.dumps({"ok": True, "trackers": out})
+    except Exception as exc:  # noqa: BLE001
+        return json.dumps({"ok": False, "error": f"{exc}"})
+
+
+def timeline(db_path: str, name: str, since: int, until: int) -> str:
+    try:
+        from findhub_guard.store import Store
+        pts = Store(db_path).track(name, int(since), int(until))
+        return json.dumps({"ok": True, "points": [
+            {"lat": p["lat"], "lon": p["lon"], "ts": p["ts"]} for p in pts]})
     except Exception as exc:  # noqa: BLE001
         return json.dumps({"ok": False, "error": f"{exc}"})

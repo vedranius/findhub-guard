@@ -15,6 +15,10 @@ class Prefs(ctx: Context) {
         get() = sp.getInt("cooldown", 1800)
         set(v) = sp.edit().putInt("cooldown", v).apply()
 
+    var monitoring: Boolean
+        get() = sp.getBoolean("monitoring", false)
+        set(v) = sp.edit().putBoolean("monitoring", v).apply()
+
     var language: String   // "" = system, "hr", "en"
         get() = sp.getString("lang", "") ?: ""
         set(v) = sp.edit().putString("lang", v).apply()
@@ -36,6 +40,7 @@ class Prefs(ctx: Context) {
         if (!m.has("soundExit")) m.put("soundExit", "")
         if (!m.has("leashEnabled")) m.put("leashEnabled", false)
         if (!m.has("leashMax")) m.put("leashMax", 100)
+        if (!m.has("alertEvery")) m.put("alertEvery", 30)
         return m
     }
     fun setMeta(name: String, meta: JSONObject) {
@@ -58,7 +63,8 @@ class Prefs(ctx: Context) {
                 .put("enabled", meta.optBoolean("leashEnabled", false))
                 .put("max_distance_m", meta.optInt("leashMax", 100))
             if (zones.length() == 0 && !meta.optBoolean("leashEnabled", false)) continue
-            trackers.put(JSONObject().apply { put("name", name); put("zones", zones); put("leash", leash) })
+            trackers.put(JSONObject().apply { put("name", name); put("zones", zones); put("leash", leash)
+                put("cooldown_seconds", meta.optInt("alertEvery", 30) * 60) })
             added.add(name)
         }
         if (forceName != null && !added.contains(forceName)) {
@@ -67,6 +73,7 @@ class Prefs(ctx: Context) {
                 put("name", forceName); put("zones", getZones(forceName))
                 put("leash", JSONObject().put("enabled", meta.optBoolean("leashEnabled", false))
                     .put("max_distance_m", meta.optInt("leashMax", 100)))
+                put("cooldown_seconds", meta.optInt("alertEvery", 30) * 60)
             })
         }
         return JSONObject().apply {

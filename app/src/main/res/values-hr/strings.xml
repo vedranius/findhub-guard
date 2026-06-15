@@ -58,4 +58,21 @@
 
     <string name="overview_header">Pregled trackera</string>
     <string name="log_header">Log događaja</string>
+    <string name="timeline_btn">Timeline</string>
+    <string name="refresh">Osvježi</string>
+    <string name="period_today">Danas</string>
+    <string name="period_yesterday">Jučer</string>
+    <string name="period_day2">Prekjučer</string>
+    <string name="period_7d">Zadnjih 7 dana</string>
+    <string name="period_30d">Zadnjih 30 dana</string>
+    <string name="period_all">Sve</string>
+    <string name="timeline_empty">Nema zabilježenog kretanja za ovo razdoblje.</string>
+    <string name="timeline_start">Početak</string>
+    <string name="timeline_end">Kraj</string>
+    <string name="timeline_count">Točaka: %1$d</string>
+    <string name="monitoring_title">FindHub Guard — praćenje aktivno</string>
+    <string name="monitoring_text">Provjeravam geofence u pozadini</string>
+    <string name="monitoring_stop">Zaustavi</string>
+    <string name="alert_every_label">Učestalost ponovnog alarma dok je vani</string>
+    <string name="alert_every_hint">Ponovi alarm svakih N minuta (npr. 5)</string>
 </resources>

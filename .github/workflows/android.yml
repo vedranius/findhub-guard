@@ -70,3 +70,4 @@ jobs:
           tag_name: ${{ github.ref_name }}
           body_path: RELEASE_NOTES.md
           files: ${{ steps.apk.outputs.out }}
+          make_latest: true

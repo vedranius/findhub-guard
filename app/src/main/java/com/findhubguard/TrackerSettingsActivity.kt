@@ -37,6 +37,8 @@ class TrackerSettingsActivity : AppCompatActivity() {
         val leashMax = findViewById<EditText>(R.id.leashMax)
         leashSw.isChecked = meta.optBoolean("leashEnabled", false)
         leashMax.setText(meta.optInt("leashMax", 100).toString())
+        val alertEvery = findViewById<EditText>(R.id.alertEvery)
+        alertEvery.setText(meta.optInt("alertEvery", 30).toString())
 
         findViewById<TextView>(R.id.title).text = name
 
@@ -67,6 +69,7 @@ class TrackerSettingsActivity : AppCompatActivity() {
             m.put("soundExit", soundExit)
             m.put("leashEnabled", leashSw.isChecked)
             m.put("leashMax", leashMax.text.toString().toIntOrNull() ?: 100)
+            m.put("alertEvery", alertEvery.text.toString().toIntOrNull() ?: 30)
             prefs.setMeta(name, m)
             // Recreate channels so new sounds take effect.
             Notifications.applyChannel(this, name, "enter", m)

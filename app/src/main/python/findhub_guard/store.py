@@ -125,3 +125,11 @@ class Store:
                 "SELECT * FROM events WHERE name=? AND type=? ORDER BY ts DESC LIMIT 1",
                 (name, etype)).fetchone()
         return dict(r) if r else None
+
+    def track(self, name: str, since: int, until: int, limit: int = 5000) -> List[Dict[str, Any]]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT ts, lat, lon FROM events WHERE name=? AND type='ping' "
+                "AND lat IS NOT NULL AND ts BETWEEN ? AND ? ORDER BY ts ASC LIMIT ?",
+                (name, since, until, limit)).fetchall()
+        return [dict(r) for r in rows]

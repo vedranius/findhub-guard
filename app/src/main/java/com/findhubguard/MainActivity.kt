@@ -94,8 +94,8 @@ class MainActivity : AppCompatActivity() {
 
         radiusBar.max = 4950
         radiusBar.progress = (radiusM - 50).toInt()
-        intervalBar.max = 345
-        intervalBar.progress = (prefs.intervalSeconds / 60 - 15).coerceIn(0, 345)
+        intervalBar.max = 359
+        intervalBar.progress = (prefs.intervalSeconds / 60 - 1).coerceIn(0, 359)
         updateLabels()
         radiusBar.setOnSeekBarChangeListener(bar { radiusM = (50 + radiusBar.progress).toDouble(); updateLabels() })
         intervalBar.setOnSeekBarChangeListener(bar { updateLabels() })
@@ -111,13 +111,16 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.log).setOnClickListener {
             startActivity(Intent(this, LogActivity::class.java))
         }
+        findViewById<Button>(R.id.timeline).setOnClickListener {
+            startActivity(Intent(this, TimelineActivity::class.java).putExtra("name", selectedTracker()))
+        }
         liveBtn.setOnClickListener { toggleLive() }
         findViewById<Button>(R.id.lang).setOnClickListener { pickLanguage() }
 
         loadTrackers()
     }
 
-    private fun intervalMinutes() = 15 + intervalBar.progress
+    private fun intervalMinutes() = 1 + intervalBar.progress
     private fun updateLabels() {
         radiusLabel.text = getString(R.string.radius_fmt, radiusM.toInt())
         intervalLabel.text = getString(R.string.interval_fmt, intervalMinutes())
@@ -364,7 +367,7 @@ class MainActivity : AppCompatActivity() {
         val name = selectedTracker() ?: return
         prefs.setZones(name, workingZones)
         prefs.intervalSeconds = intervalMinutes() * 60
-        CheckWorker.schedule(this, prefs.intervalSeconds.toLong())
+        MonitorService.start(this)
         Toast.makeText(this, getString(R.string.saved), Toast.LENGTH_SHORT).show()
     }
 

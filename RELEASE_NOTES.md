@@ -1,32 +1,35 @@
-# FindHub Guard 1.2.1
+# FindHub Guard 1.3.0
 
-Ispravci pouzdanosti geofencinga + leash alarm + engleski jezik.
-
-## Popravljeno
-- **Geofence alarm sada stvarno okida.** Prije je javljao samo na *prijelaz*
-  (iznutra→van), pa ako je uređaj bio **već vani** kad si postavio zonu, nikad
-  se nije oglasio. Sada je logika **stanje-bazirana**: ako je vani iz safe-zone
-  (ili u no-go zoni), alarmira odmah, i ponavlja po cooldownu.
-- **„Provjeri sad" i „Live" sada rade PUNU provjeru** (geofence + log), ne samo
-  prikaz lokacije. Zato se i alarm i log napokon pune i ručno, ne samo iz
-  pozadinskog radnika.
-- **Log se puni pri svakoj provjeri** (ručnoj, Live i automatskoj).
+Frekvencija alarma po trackeru, provjera do 1 minute, Timeline kretanja, i
+direktan APK u Releasesima.
 
 ## Novo
-- **Leash alarm** — uključi po trackeru (Postavke): alarm kad je uređaj dalje od
-  zadanih X m od **tvog telefona** (računa se iz lokacije telefona i zadnje
-  mrežne lokacije uređaja). Traži dopuštenje za lokaciju.
-- **Engleski jezik + prebacivanje jezika** (🌐 gore desno): Hrvatski / English,
-  cijela aplikacija prevedena.
+- **Frekvencija ponovnog alarma po trackeru** (Postavke → „Učestalost ponovnog
+  alarma"): dok je uređaj vani iz zone, app ponavlja obavijest svakih N minuta
+  (zadano 30). Tako te ne mine ako prvu propustiš.
+- **Provjera do 1 minute** — minimalni interval više nije 15 min. Provjera sad
+  radi preko **foreground servisa** (trajna obavijest „praćenje aktivno"), pa je
+  i puno pouzdanija u pozadini. Servis se sam vrati nakon reboota.
+- **Timeline** (novi izbornik) — za odabrani tracker prikaže **liniju kretanja**
+  na karti za razdoblje: Danas, Jučer, Prekjučer, Zadnjih 7/30 dana, Sve.
+  Aplikacija sad **stalno bilježi sva pomicanja** svih trackera (svaka provjera =
+  točka u tragu).
+- **Direktan APK** — u **Releases** se objavljuje gotov `.apk` (označen kao
+  Latest), bez zipanja. Instaliraš ga izravno (vidi dolje).
 
-## Napomena o pozadinskom radu (bitno!)
-Da automatski geofence radi i kad ne gledaš app, **isključi optimizaciju baterije**
-za FindHub Guard (Postavke Androida → Aplikacije → FindHub Guard → Baterija →
-Bez ograničenja). Android inače gasi pozadinske provjere. Uz Googleovo
-ograničenje osvježavanja (~nekoliko sati po tagu), provjere nisu trenutne.
+## Kako instalirati (bez zipova)
+Idi na **Releases** repoa → zadnje izdanje → preuzmi **`FindHubGuard-v1.3.0.apk`**
+(to je gotov APK, ne zip) → instaliraj. *(Zip na „Actions" stranici je GitHubov
+artifact koji se uvijek zipa — koristi Releases.)*
+
+## Bitno za pozadinski rad
+Foreground servis je puno pouzdaniji, ali za stalan rad i dalje **isključi
+optimizaciju baterije** za aplikaciju. Googleov rate-limit (~par sati po tagu)
+i dalje ograničava koliko su svježe lokacije — kratki interval ne znači uvijek
+svježiju lokaciju.
 
 ## I dalje nije moguće
-„Mark as lost" i pravo UWB navođenje strelicama (hardverski zahtjev).
+„Mark as lost" i pravo UWB navođenje strelicama.
 
 ## Instalacija
-Preuzmi `FindHubGuard-v1.2.1.apk`, dopusti nepoznate izvore, instaliraj preko stare.
+Preuzmi `FindHubGuard-v1.3.0.apk` iz Releases (Latest) i instaliraj preko stare.
