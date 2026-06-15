@@ -115,6 +115,9 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, TimelineActivity::class.java).putExtra("name", selectedTracker()))
         }
         liveBtn.setOnClickListener { toggleLive() }
+        findViewById<Button>(R.id.monitor).setOnClickListener { toggleMonitor() }
+        if (prefs.monitoring) MonitorService.start(this)
+        updateMonitorLabel()
         findViewById<Button>(R.id.lang).setOnClickListener { pickLanguage() }
 
         loadTrackers()
@@ -323,6 +326,21 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun toggleMonitor() {
+        if (prefs.monitoring) {
+            startService(android.content.Intent(this, MonitorService::class.java).setAction(MonitorService.ACTION_STOP))
+            prefs.monitoring = false
+        } else {
+            MonitorService.start(this)
+        }
+        updateMonitorLabel()
+    }
+
+    private fun updateMonitorLabel() {
+        findViewById<Button>(R.id.monitor).text =
+            getString(if (prefs.monitoring) R.string.monitor_on else R.string.monitor_off)
+    }
+
     // ----------------------------------------------------------------- misc
     private fun ring(start: Boolean) {
         val name = selectedTracker() ?: return
@@ -368,6 +386,7 @@ class MainActivity : AppCompatActivity() {
         prefs.setZones(name, workingZones)
         prefs.intervalSeconds = intervalMinutes() * 60
         MonitorService.start(this)
+        updateMonitorLabel()
         Toast.makeText(this, getString(R.string.saved), Toast.LENGTH_SHORT).show()
     }
 
@@ -377,6 +396,6 @@ class MainActivity : AppCompatActivity() {
         override fun onStopTrackingTouch(s: SeekBar?) {}
     }
 
-    override fun onResume() { super.onResume(); map.onResume() }
+    override fun onResume() { super.onResume(); map.onResume(); updateMonitorLabel() }
     override fun onPause() { super.onPause(); map.onPause(); liveOn = false }
 }

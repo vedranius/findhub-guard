@@ -75,4 +75,11 @@
     <string name="monitoring_stop">Stop</string>
     <string name="alert_every_label">Re-alert frequency while outside</string>
     <string name="alert_every_hint">Re-alert every N minutes (e.g. 5)</string>
+    <string name="monitor_on">Monitoring: ON</string>
+    <string name="monitor_off">Monitoring: OFF</string>
+    <string name="crash_header">Crash / error log</string>
+    <string name="copy_btn">Copy</string>
+    <string name="clear_btn">Clear</string>
+    <string name="copied">Copied to clipboard</string>
+    <string name="crash_empty">No crashes logged.</string>
 </resources>

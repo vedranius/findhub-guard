@@ -13,6 +13,7 @@ import org.osmdroid.config.Configuration
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
+        CrashLog.install(this)
         // Apply saved app language (per-app locale, AndroidX).
         val lang = getSharedPreferences("fhg", MODE_PRIVATE).getString("lang", "") ?: ""
         if (lang.isNotEmpty())

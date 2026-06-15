@@ -1,35 +1,34 @@
-# FindHub Guard 1.3.0
+# FindHub Guard 1.3.1
 
-Frekvencija alarma po trackeru, provjera do 1 minute, Timeline kretanja, i
-direktan APK u Releasesima.
+Ispravci: ažuriranje bez brisanja, pad na Timelineu, log padova, i pouzdaniji
+leash/pozadina.
+
+## Popravljeno
+- **Ažuriranje bez brisanja + postavke ostaju.** Uzrok je bio što je svaki build
+  potpisivan *drugim* ključem, pa je Android odbijao update. Sada se potpisuje
+  **fiksnim ključem**, pa budući updateovi idu preko stare verzije i čuvaju
+  postavke.
+  > ⚠️ **Jednokratno:** baš ovu verziju (1.3.1) moraš još jednom instalirati
+  > **nakon brisanja stare** (prelazak sa starog na fiksni ključ). Od 1.3.1
+  > nadalje sve ide preko, bez brisanja.
+- **Timeline više ne ruši aplikaciju.** Uzrok: zumiranje karte prije nego je
+  iscrtana. Sada je sigurno (zumira tek kad je karta spremna, uz zaštitu).
+- **Leash sada radi u pozadini.** Dodao sam jasan prekidač **„Praćenje:
+  UKLJUČENO/ISKLJUČENO"** i app sam pokreće praćenje pri otvaranju ako je bilo
+  uključeno. Leash/geofence provjere idu kroz foreground servis u pozadini.
 
 ## Novo
-- **Frekvencija ponovnog alarma po trackeru** (Postavke → „Učestalost ponovnog
-  alarma"): dok je uređaj vani iz zone, app ponavlja obavijest svakih N minuta
-  (zadano 30). Tako te ne mine ako prvu propustiš.
-- **Provjera do 1 minute** — minimalni interval više nije 15 min. Provjera sad
-  radi preko **foreground servisa** (trajna obavijest „praćenje aktivno"), pa je
-  i puno pouzdanija u pozadini. Servis se sam vrati nakon reboota.
-- **Timeline** (novi izbornik) — za odabrani tracker prikaže **liniju kretanja**
-  na karti za razdoblje: Danas, Jučer, Prekjučer, Zadnjih 7/30 dana, Sve.
-  Aplikacija sad **stalno bilježi sva pomicanja** svih trackera (svaka provjera =
-  točka u tragu).
-- **Direktan APK** — u **Releases** se objavljuje gotov `.apk` (označen kao
-  Latest), bez zipanja. Instaliraš ga izravno (vidi dolje).
+- **Log padova/grešaka** (u izborniku **Log**, dolje) — bilježi padove i greške
+  (i Python greške iz pozadine), s gumbima **Kopiraj** i **Obriši**. Ako se nešto
+  sruši, kopiraj log i pošalji.
 
-## Kako instalirati (bez zipova)
-Idi na **Releases** repoa → zadnje izdanje → preuzmi **`FindHubGuard-v1.3.0.apk`**
-(to je gotov APK, ne zip) → instaliraj. *(Zip na „Actions" stranici je GitHubov
-artifact koji se uvijek zipa — koristi Releases.)*
+## Xiaomi/MIUI — bitno za pozadinu
+Osim „bez ograničenja" baterije i zaključavanja aplikacije, na MIUI uključi i
+**Autostart** za FindHub Guard (Postavke → Aplikacije → Dozvole → Autostart).
+Bez toga MIUI ubija servis kad zatvoriš app. Provjeri da je prekidač
+**„Praćenje: UKLJUČENO"** i da vidiš trajnu obavijest „praćenje aktivno".
 
-## Bitno za pozadinski rad
-Foreground servis je puno pouzdaniji, ali za stalan rad i dalje **isključi
-optimizaciju baterije** za aplikaciju. Googleov rate-limit (~par sati po tagu)
-i dalje ograničava koliko su svježe lokacije — kratki interval ne znači uvijek
-svježiju lokaciju.
-
-## I dalje nije moguće
-„Mark as lost" i pravo UWB navođenje strelicama.
-
-## Instalacija
-Preuzmi `FindHubGuard-v1.3.0.apk` iz Releases (Latest) i instaliraj preko stare.
+## Instalacija (ovaj put)
+1. **Obriši** staru verziju s mobitela (jednokratno, zbog promjene ključa).
+2. U **Releases** preuzmi `FindHubGuard-v1.3.1.apk` (Latest) i instaliraj.
+Od sljedeće verzije: samo instaliraš preko, bez brisanja.

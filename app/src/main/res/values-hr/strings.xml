@@ -75,4 +75,11 @@
     <string name="monitoring_stop">Zaustavi</string>
     <string name="alert_every_label">Učestalost ponovnog alarma dok je vani</string>
     <string name="alert_every_hint">Ponovi alarm svakih N minuta (npr. 5)</string>
+    <string name="monitor_on">Praćenje: UKLJUČENO</string>
+    <string name="monitor_off">Praćenje: ISKLJUČENO</string>
+    <string name="crash_header">Log padova / grešaka</string>
+    <string name="copy_btn">Kopiraj</string>
+    <string name="clear_btn">Obriši</string>
+    <string name="copied">Kopirano u međuspremnik</string>
+    <string name="crash_empty">Nema zabilježenih padova.</string>
 </resources>

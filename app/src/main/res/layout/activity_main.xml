@@ -45,6 +45,7 @@
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
                 <Button android:id="@+id/navigate" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/navigate_btn"/>
                 <Button android:id="@+id/live" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/live_off"/>
+                <Button android:id="@+id/monitor" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/monitor_off"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
                 <Button android:id="@+id/settings" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/settings_btn"/>

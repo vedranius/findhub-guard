@@ -107,20 +107,34 @@ class TimelineActivity : AppCompatActivity() {
             line?.let { map.overlays.remove(it) }
             markers.forEach { map.overlays.remove(it) }
             markers.clear()
-            if (!res.optBoolean("ok")) { info.text = res.optString("error"); return@launch }
+            if (!res.optBoolean("ok")) {
+                CrashLog.note(this@TimelineActivity, "timeline", res.optString("error") + "\n" + res.optString("trace"))
+                info.text = res.optString("error"); return@launch
+            }
             val arr = res.getJSONArray("points")
             val pts = ArrayList<GeoPoint>()
             for (i in 0 until arr.length()) {
                 val o = arr.getJSONObject(i); pts.add(GeoPoint(o.getDouble("lat"), o.getDouble("lon")))
             }
             if (pts.isEmpty()) { info.text = getString(R.string.timeline_empty); map.invalidate(); return@launch }
-            val pl = Polyline().apply { setPoints(pts); outlinePaint.strokeWidth = 6f; outlinePaint.color = 0xFF3949AB.toInt() }
-            line = pl; map.overlays.add(pl)
+            if (pts.size >= 2) {
+                val pl = Polyline().apply { setPoints(pts); outlinePaint.strokeWidth = 6f; outlinePaint.color = 0xFF3949AB.toInt() }
+                line = pl; map.overlays.add(pl)
+            }
             addMarker(pts.first(), getString(R.string.timeline_start), arr.getJSONObject(0).getLong("ts"))
             addMarker(pts.last(), getString(R.string.timeline_end), arr.getJSONObject(arr.length() - 1).getLong("ts"))
-            map.zoomToBoundingBox(BoundingBox.fromGeoPoints(pts), true, 80)
-            map.invalidate()
             info.text = getString(R.string.timeline_count, pts.size)
+            // Zoom only after the map has been laid out, else osmdroid can crash.
+            map.post {
+                try {
+                    if (pts.size >= 2) map.zoomToBoundingBox(BoundingBox.fromGeoPoints(pts), true, 100)
+                    else { map.controller.setZoom(16.0); map.controller.setCenter(pts.first()) }
+                } catch (e: Exception) {
+                    map.controller.setCenter(pts.first())
+                    CrashLog.note(this@TimelineActivity, "timeline-zoom", e.toString())
+                }
+                map.invalidate()
+            }
         }
     }
 

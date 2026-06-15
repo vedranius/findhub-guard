@@ -54,8 +54,13 @@ class MonitorService : Service() {
                     val events = res.getJSONArray("events")
                     for (i in 0 until events.length())
                         Notifications.notifyEvent(applicationContext, events.getJSONObject(i), prefs)
+                } else {
+                    CrashLog.note(applicationContext, "service-run_check",
+                        res.optString("error") + "\n" + res.optString("trace"))
                 }
-            } catch (e: Exception) { /* keep looping */ }
+            } catch (e: Exception) {
+                CrashLog.note(applicationContext, "service-loop", e.toString())
+            }
             delay(prefs.intervalSeconds.coerceAtLeast(60).toLong() * 1000)
         }
     }
@@ -77,10 +82,14 @@ class MonitorService : Service() {
             .addAction(0, getString(R.string.monitoring_stop), stop)
             .setOngoing(true)
             .build()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
-            ServiceCompat.startForeground(this, NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
-        else
-            startForeground(NOTIF_ID, n)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+                ServiceCompat.startForeground(this, NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+            else
+                startForeground(NOTIF_ID, n)
+        } catch (e: Exception) {
+            CrashLog.note(this, "startForeground", e.toString())
+        }
     }
 
     override fun onDestroy() { job?.cancel(); super.onDestroy() }
