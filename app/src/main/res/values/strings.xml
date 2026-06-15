@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">FindHub Guard</string>
     <string name="login_step1">Prijavi se Google računom…</string>
-    <string name="login_step2">Dohvaćam ključ za dekripciju (prijavi se ponovno ako treba)…</string>
+    <string name="login_step2">Korak 2/2: prijavi se ponovno (dohvat ključa za dekripciju)…</string>
     <string name="login_exchanging">Razmjenjujem token…</string>
     <string name="login_deriving">Izračunavam ključ…</string>
     <string name="login_error">Greška: %1$s</string>

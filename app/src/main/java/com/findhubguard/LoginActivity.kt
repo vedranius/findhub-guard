@@ -26,6 +26,8 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var status: TextView
     private val scope = CoroutineScope(Dispatchers.Main)
     private var cookiePoller: Runnable? = null
+    private var securityUrl: String? = null
+    private var vaultLoaded = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -87,11 +89,22 @@ class LoginActivity : AppCompatActivity() {
         status.text = getString(R.string.login_step2)
         web.addJavascriptInterface(VaultBridge(), "mm")
         scope.launch {
-            val url = withContext(Dispatchers.IO) {
+            securityUrl = withContext(Dispatchers.IO) {
                 App.py().callAttr("security_domain_url").toString()
             }
-            web.webViewClient = WebViewClient()
-            web.loadUrl(url)
+            // The vault URL needs a FULL Google web session. So first sign in at
+            // accounts.google.com and wait for the redirect to myaccount.google.com,
+            // then load the encryption/unlock URL (window.mm is already registered).
+            web.webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    if (!vaultLoaded && url != null && url.contains("myaccount.google.com")) {
+                        vaultLoaded = true
+                        status.text = getString(R.string.login_deriving)
+                        securityUrl?.let { web.loadUrl(it) }
+                    }
+                }
+            }
+            web.loadUrl("https://accounts.google.com/")
         }
     }
 

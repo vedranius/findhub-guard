@@ -1,7 +1,10 @@
-# FindHub Guard 1.0.0
+# FindHub Guard 1.0.1
 
 Samostalna Android aplikacija (jedan APK) koja prati tvoje **Google Find Hub**
 tagove, geofencira ih na karti i javi ti kad uređaj izađe iz dopuštene zone.
+
+**Promjene u 1.0.1:** popravljen drugi korak prijave — sada se prvo prijaviš na Google web-sesiju pa se tek onda dohvaća E2EE ključ (rješava grešku 401 malformed).
+
 
 ## Što aplikacija radi
 
@@ -39,7 +42,7 @@ tagove, geofencira ih na karti i javi ti kad uređaj izađe iz dopuštene zone.
 
 ## Instalacija
 
-Preuzmi `FindHubGuard-v1.0.0.apk` ispod, dopusti instalaciju iz nepoznatih
+Preuzmi `FindHubGuard-v1.0.1.apk` ispod, dopusti instalaciju iz nepoznatih
 izvora i instaliraj. Pri prvom pokretanju slijedi prijavu u aplikaciji.
 
 > Debug-potpisani APK za sideload (nije s Google Play-a).
