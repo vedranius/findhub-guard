@@ -1,27 +1,27 @@
-# FindHub Guard 1.3.2
+# FindHub Guard 1.3.3
 
-Popravak pada Timelinea, klik na notifikaciju, i pouzdanije pozadinske provjere.
+Popravak: kad više trackera treba okinuti u isto vrijeme, sad okidaju SVI, ne
+samo jedan.
 
 ## Popravljeno
-- **Timeline više ne ruši app.** Pravi uzrok (iz tvog crash-loga): ekran
-  **TimelineActivity nije bio registriran u manifestu**. Sada jest. Hvala
-  crash-logu što je to točno pokazao.
-- **Klik na notifikaciju otvara aplikaciju.** Prije nije imala „akciju otvaranja".
-- **Pozadinske provjere pouzdanije:**
-  - **WorkManager backup (svakih ~15 min)** radi uz foreground servis — pa čak i
-    ako MIUI ubije servis, provjere se i dalje izvršavaju.
-  - **Wakelock** tijekom svake provjere (da CPU ne zaspe usred pinganja).
+- **Više trackera istovremeno → svi okidaju.** Uzrok: u pozadini run_check locira
+  trackere zaredom, a Google **rate-limita** brze uzastopne zahtjeve, pa je svjež
+  fix dobivao samo prvi tracker — ostali bi ostali bez odgovora i ne bi okinuli.
+  Zato je „radilo" kad su učestalosti bile različite (zahtjevi razmaknuti), a
+  „pregazilo se" kad su bile iste (svi u isti čas).
+- **Rješenje:** alarm više **ne ovisi** o tome je li baš taj ciklus dobio svjež
+  fix. Ako svjež locate ne uspije, geofence/leash se evaluira na **zadnjoj
+  poznatoj lokaciji** trackera — pa svaki tracker koji je vani okine svaku
+  provjeru, neovisno o ostalima i o učestalosti.
+- **Čišćenje FCM callbackova** — prije su se gomilali pri svakom lociranju
+  (curenje memorije kroz vrijeme); sad se uredno uklanjaju.
 
-## Zašto su prije notifikacije dolazile tek nakon otvaranja appa
-Pad na Timelineu rušio je cijeli proces (i servis s njim). Ponovno otvaranje
-appa je pokretalo servis pa su provjere kretale. Sad kad Timeline ne ruši i
-postoji backup radnik, provjere idu i u pozadini.
-
-## I dalje za MIUI/Xiaomi
-Uključi **Autostart** za aplikaciju + „bez ograničenja" baterije, i provjeri da je
-prekidač **„Praćenje: UKLJUČENO"** te da vidiš trajnu obavijest „praćenje aktivno".
-Googleov rate-limit (~par sati po tagu) i dalje ograničava svježinu lokacija.
+## Napomena
+Svjež fix i dalje ovisi o Googleovom rate-limitu (~par sati po tagu). Kad svjež
+fix nije dostupan, alarm koristi zadnju poznatu lokaciju — što je upravo ono što
+želiš za „uređaj je (i dalje) izvan zone". Notifikacije imaju jedinstvene ID-eve
+po trackeru pa se ne pregaze.
 
 ## Instalacija
-Ovo se instalira **preko 1.3.1** bez brisanja (isti ključ). Skini
-`FindHubGuard-v1.3.2.apk` iz Releases (Latest).
+Instalira se **preko 1.3.2** bez brisanja. Skini `FindHubGuard-v1.3.3.apk` iz
+Releases (Latest).

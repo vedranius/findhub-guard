@@ -183,13 +183,25 @@ def run_check(config_json: str) -> str:
 
             fixes = finder.locate(cid, name, timeout_s=timeout)
             fix = finder.newest_coord_fix(fixes)
+            stale = False
             if fix is None:
-                continue
-            store.update_location(name, fix.lat, fix.lon, fix.time, fix.accuracy)
-            store.add_event(name, "ping", "", "", fix.lat, fix.lon, 0, "Provjera")
+                # Fresh locate failed (often Google rate-limits several rapid
+                # requests in one cycle). Fall back to the last-known location so
+                # EVERY tracker is still evaluated and can alert this cycle,
+                # independent of which one got a fresh fix.
+                tr = store.get_tracker(name)
+                if not tr or tr.get("last_lat") is None:
+                    continue
+                fix = finder.LocationFix(tr["last_lat"], tr["last_lon"],
+                                         int(tr.get("last_time") or 0),
+                                         float(tr.get("last_accuracy") or 0.0), False, "")
+                stale = True
+            if not stale:
+                store.update_location(name, fix.lat, fix.lon, fix.time, fix.accuracy)
+                store.add_event(name, "ping", "", "", fix.lat, fix.lon, 0, "Provjera")
             cooldown = int(t.get("cooldown_seconds", default_cooldown))
-            locations[name] = {"lat": fix.lat, "lon": fix.lon,
-                               "time": fix.time, "accuracy": round(fix.accuracy)}
+            locations[name] = {"lat": fix.lat, "lon": fix.lon, "time": fix.time,
+                               "accuracy": round(fix.accuracy), "stale": stale}
             now = int(time.time())
 
             # ---------------- zones (state-based) ----------------

@@ -126,22 +126,29 @@ def locate(canonic_id: str, name: str = "", timeout_s: int = 60) -> List[Locatio
 
         fcm = FcmReceiver()
         fcm_token = fcm.register_for_location_updates(handle)
-        hex_payload = create_location_request(canonic_id, fcm_token, request_uuid)
-        nova_request(NOVA_ACTION_API_SCOPE, hex_payload)
-
-        deadline = time.time() + timeout_s
-        while captured["update"] is None and time.time() < deadline:
-            time.sleep(0.2)
-
-        if captured["update"] is None:
-            log.warning("Locate timeout for %s (%s)", name or canonic_id, canonic_id)
-            return []
-
         try:
-            return _extract_fixes(captured["update"])
-        except Exception as exc:  # noqa: BLE001
-            log.error("Decrypt failed for %s: %s", name or canonic_id, exc)
-            return []
+            hex_payload = create_location_request(canonic_id, fcm_token, request_uuid)
+            nova_request(NOVA_ACTION_API_SCOPE, hex_payload)
+
+            deadline = time.time() + timeout_s
+            while captured["update"] is None and time.time() < deadline:
+                time.sleep(0.2)
+
+            if captured["update"] is None:
+                log.warning("Locate timeout for %s (%s)", name or canonic_id, canonic_id)
+                return []
+
+            try:
+                return _extract_fixes(captured["update"])
+            except Exception as exc:  # noqa: BLE001
+                log.error("Decrypt failed for %s: %s", name or canonic_id, exc)
+                return []
+        finally:
+            # Don't let per-call callbacks pile up on the FcmReceiver singleton.
+            try:
+                fcm.location_update_callbacks.remove(handle)
+            except (ValueError, AttributeError):
+                pass
 
 
 def newest_coord_fix(fixes: List[LocationFix]) -> Optional[LocationFix]:
