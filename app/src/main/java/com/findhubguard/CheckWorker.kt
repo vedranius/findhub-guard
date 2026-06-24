@@ -18,6 +18,11 @@ class CheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
             val prefs = Prefs(applicationContext)
+            val now = System.currentTimeMillis() / 1000
+            // If the foreground service checked recently, don't duplicate work
+            // (avoids two concurrent GFMT cycles). Only act as a real backup
+            // when the service appears to have stopped running.
+            if (now - prefs.lastCheckTs < 13 * 60) return@withContext Result.success()
             val dbPath = File(applicationContext.filesDir, "findhub_guard.db").absolutePath
             val phone = Loc.last(applicationContext)
             val cfg = prefs.buildCheckConfig(dbPath, phone?.first, phone?.second)
@@ -27,6 +32,7 @@ class CheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
                 for (i in 0 until events.length())
                     Notifications.notifyEvent(applicationContext, events.getJSONObject(i), prefs)
             }
+            prefs.lastCheckTs = System.currentTimeMillis() / 1000
             Result.success()
         } catch (e: Exception) { Result.retry() }
     }

@@ -62,6 +62,7 @@ class MonitorService : Service() {
                     CrashLog.note(applicationContext, "service-run_check",
                         res.optString("error") + "\n" + res.optString("trace"))
                 }
+                prefs.lastCheckTs = System.currentTimeMillis() / 1000
             } catch (e: Exception) {
                 CrashLog.note(applicationContext, "service-loop", e.toString())
             } finally {

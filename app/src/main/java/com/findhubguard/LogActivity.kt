@@ -39,13 +39,15 @@ class LogActivity : AppCompatActivity() {
             log.text = buildLog(hi)
         }
 
+        val header = "FindHub Guard v" + BuildConfig.VERSION_NAME
         fun refreshCrash() {
-            crash.text = CrashLog.read(this).ifEmpty { getString(R.string.crash_empty) }
+            val c = CrashLog.read(this)
+            crash.text = header + "\n\n" + c.ifEmpty { getString(R.string.crash_empty) }
         }
         refreshCrash()
         findViewById<Button>(R.id.copyCrash).setOnClickListener {
             val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            cm.setPrimaryClip(ClipData.newPlainText("FindHub Guard log", CrashLog.read(this)))
+            cm.setPrimaryClip(ClipData.newPlainText("FindHub Guard log", header + "\n\n" + CrashLog.read(this)))
             Toast.makeText(this, getString(R.string.copied), Toast.LENGTH_SHORT).show()
         }
         findViewById<Button>(R.id.clearCrash).setOnClickListener { CrashLog.clear(this); refreshCrash() }

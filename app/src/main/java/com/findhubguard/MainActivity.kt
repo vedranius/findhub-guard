@@ -118,6 +118,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.monitor).setOnClickListener { toggleMonitor() }
         if (prefs.monitoring) MonitorService.start(this)
         updateMonitorLabel()
+        findViewById<TextView>(R.id.version).text = "v" + BuildConfig.VERSION_NAME
         findViewById<Button>(R.id.lang).setOnClickListener { pickLanguage() }
 
         loadTrackers()
@@ -282,13 +283,21 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showLocated(name: String, lat: Double, lon: Double, time: Long, acc: Int) {
+        if (isFinishing || isDestroyed) return
         val p = GeoPoint(lat, lon)
         lastLocated[name] = p
-        if (locatedMarker == null) { locatedMarker = Marker(map); map.overlays.add(locatedMarker) }
-        locatedMarker!!.position = p
-        locatedMarker!!.title = name
-        map.controller.animateTo(p)
-        map.invalidate()
+        try {
+            if (locatedMarker == null) {
+                if (map.repository == null) return   // map not fully initialised yet
+                locatedMarker = Marker(map); map.overlays.add(locatedMarker)
+            }
+            locatedMarker!!.position = p
+            locatedMarker!!.title = name
+            map.controller.animateTo(p)
+            map.invalidate()
+        } catch (e: Exception) {
+            CrashLog.note(this, "showLocated", e.toString())
+        }
         info.text = getString(R.string.last_ping_fmt, fmt.format(Date(time * 1000)), acc, lat, lon)
     }
 

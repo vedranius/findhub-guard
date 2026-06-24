@@ -15,6 +15,10 @@ class Prefs(ctx: Context) {
         get() = sp.getInt("cooldown", 1800)
         set(v) = sp.edit().putInt("cooldown", v).apply()
 
+    var lastCheckTs: Long
+        get() = sp.getLong("lastCheckTs", 0L)
+        set(v) = sp.edit().putLong("lastCheckTs", v).apply()
+
     var monitoring: Boolean
         get() = sp.getBoolean("monitoring", false)
         set(v) = sp.edit().putBoolean("monitoring", v).apply()
