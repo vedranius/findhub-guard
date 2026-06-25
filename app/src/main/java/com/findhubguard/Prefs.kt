@@ -82,7 +82,7 @@ class Prefs(ctx: Context) {
         }
         return JSONObject().apply {
             put("db_path", dbPath)
-            put("locate_timeout_seconds", 60)
+            put("locate_timeout_seconds", 30)
             put("alert_cooldown_seconds", cooldownSeconds)
             put("trackers", trackers)
             put("email", emailJson())

@@ -63,8 +63,10 @@ object Notifications {
         }
         val text = "${ev.optDouble("lat")}, ${ev.optDouble("lon")}"
 
-        val open = PendingIntent.getActivity(ctx, 0,
-            Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        val lat = ev.optDouble("lat"); val lon = ev.optDouble("lon")
+        val mapsUrl = "https://maps.google.com/?q=$lat,$lon"
+        val open = PendingIntent.getActivity(ctx, (name + zone + type).hashCode(),
+            Intent(Intent.ACTION_VIEW, Uri.parse(mapsUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val b = NotificationCompat.Builder(ctx, channelId(name, chType))
             .setSmallIcon(android.R.drawable.ic_dialog_map)

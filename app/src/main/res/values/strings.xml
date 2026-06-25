@@ -82,4 +82,6 @@
     <string name="clear_btn">Clear</string>
     <string name="copied">Copied to clipboard</string>
     <string name="crash_empty">No crashes logged.</string>
+    <string name="timeline_hint">tap a row = show on map, long-press = copy</string>
+    <string name="timeline_truncated">Showing newest %1$d of %2$d checks</string>
 </resources>

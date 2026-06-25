@@ -1,12 +1,18 @@
 package com.findhubguard
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,6 +43,7 @@ class TimelineActivity : AppCompatActivity() {
     private var trackerNames = listOf<String>()
     private var line: Polyline? = null
     private val markers = mutableListOf<Marker>()
+    private var highlight: Marker? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -107,6 +114,8 @@ class TimelineActivity : AppCompatActivity() {
             line?.let { map.overlays.remove(it) }
             markers.forEach { map.overlays.remove(it) }
             markers.clear()
+            highlight?.let { map.overlays.remove(it) }
+            highlight = null
             if (!res.optBoolean("ok")) {
                 CrashLog.note(this@TimelineActivity, "timeline", res.optString("error") + "\n" + res.optString("trace"))
                 info.text = res.optString("error"); return@launch
@@ -123,7 +132,8 @@ class TimelineActivity : AppCompatActivity() {
             }
             addMarker(pts.first(), getString(R.string.timeline_start), arr.getJSONObject(0).getLong("ts"))
             addMarker(pts.last(), getString(R.string.timeline_end), arr.getJSONObject(arr.length() - 1).getLong("ts"))
-            info.text = getString(R.string.timeline_count, pts.size)
+            info.text = getString(R.string.timeline_count, pts.size) + " • " + getString(R.string.timeline_hint)
+            buildPointsList(arr, pts)
             // Zoom only after the map has been laid out, else osmdroid can crash.
             map.post {
                 try {
@@ -136,6 +146,61 @@ class TimelineActivity : AppCompatActivity() {
                 map.invalidate()
             }
         }
+    }
+
+    /** List of every check (newest first): time + exact location, tap = show on
+     *  map, long-press = copy the coordinates. */
+    private fun buildPointsList(arr: org.json.JSONArray, pts: List<GeoPoint>) {
+        val container = findViewById<LinearLayout>(R.id.points)
+        container.removeAllViews()
+        val cap = 200
+        val total = arr.length()
+        if (total > cap) {
+            val note = TextView(this)
+            note.text = getString(R.string.timeline_truncated, cap, total)
+            note.setPadding(8, 8, 8, 8)
+            container.addView(note)
+        }
+        // newest first
+        var i = total - 1
+        var shown = 0
+        while (i >= 0 && shown < cap) {
+            val o = arr.getJSONObject(i)
+            val lat = o.getDouble("lat"); val lon = o.getDouble("lon"); val ts = o.getLong("ts")
+            val p = GeoPoint(lat, lon)
+            val coords = String.format(Locale.US, "%.6f, %.6f", lat, lon)
+            val row = TextView(this)
+            row.text = "${fmt.format(Date(ts * 1000))}   $coords"
+            row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            row.setPadding(10, 14, 10, 14)
+            row.isClickable = true
+            val tv = TypedValue()
+            theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)
+            row.setBackgroundResource(tv.resourceId)
+            row.setOnClickListener { focusPoint(p, ts) }
+            row.setOnLongClickListener {
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("location", coords))
+                Toast.makeText(this, getString(R.string.copied), Toast.LENGTH_SHORT).show()
+                true
+            }
+            container.addView(row)
+            i--; shown++
+        }
+    }
+
+    private fun focusPoint(p: GeoPoint, ts: Long) {
+        if (highlight == null) {
+            try { highlight = Marker(map) } catch (e: Exception) { return }
+            highlight!!.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+            map.overlays.add(highlight)
+        }
+        highlight!!.position = p
+        highlight!!.title = fmt.format(Date(ts * 1000))
+        map.controller.animateTo(p)
+        map.controller.setZoom(18.0)
+        highlight!!.showInfoWindow()
+        map.invalidate()
     }
 
     private fun addMarker(p: GeoPoint, label: String, ts: Long) {

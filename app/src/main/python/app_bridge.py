@@ -178,105 +178,106 @@ def run_check(config_json: str) -> str:
         phone_lat = cfg.get("phone_lat")
         phone_lon = cfg.get("phone_lon")
 
-        with _GFMT_LOCK:
-            # Listing devices can fail offline / on flaky auth. Don't abort the
-            # whole cycle: fall back to last-known locations so geofence/leash
-            # still alert even when we can't reach Google this minute.
-            try:
+        # Listing devices can fail offline / on flaky auth. Don't abort the
+        # whole cycle: fall back to last-known locations so geofence/leash
+        # still alert even when we can't reach Google this minute.
+        try:
+            with _GFMT_LOCK:
                 name_to_id = dict(finder.list_trackers())
-            except Exception as exc:  # noqa: BLE001
-                name_to_id = {}
-            events = []
-            locations = {}
+        except Exception as exc:  # noqa: BLE001
+            name_to_id = {}
+        events = []
+        locations = {}
 
-            for t in cfg.get("trackers", []):
-                name = t["name"]
-                if only and name != only:
-                    continue
-                zones = t.get("zones") or []
-                cid = name_to_id.get(name)
-                if cid:
-                    store.set_canonic_id(name, cid)
+        for t in cfg.get("trackers", []):
+            name = t["name"]
+            if only and name != only:
+                continue
+            zones = t.get("zones") or []
+            cid = name_to_id.get(name)
+            if cid:
+                store.set_canonic_id(name, cid)
 
-                fix = None
-                if cid:
-                    try:
+            fix = None
+            if cid:
+                try:
+                    with _GFMT_LOCK:
                         fixes = finder.locate(cid, name, timeout_s=timeout)
-                        fix = finder.newest_coord_fix(fixes)
-                    except Exception:  # noqa: BLE001
-                        fix = None
-                stale = False
-                if fix is None:
-                    # Fresh locate failed/unavailable (rate-limit, offline, or no
-                    # device id this cycle). Fall back to the last-known location
-                    # so EVERY tracker is still evaluated and can alert this cycle.
-                    tr = store.get_tracker(name)
-                    if not tr or tr.get("last_lat") is None:
-                        continue
-                    fix = finder.LocationFix(tr["last_lat"], tr["last_lon"],
-                                             int(tr.get("last_time") or 0),
-                                             float(tr.get("last_accuracy") or 0.0), False, "")
-                    stale = True
-                if not stale:
-                    store.update_location(name, fix.lat, fix.lon, fix.time, fix.accuracy)
-                    store.add_event(name, "ping", "", "", fix.lat, fix.lon, 0, "Provjera")
-                cooldown = int(t.get("cooldown_seconds", default_cooldown))
-                locations[name] = {"lat": fix.lat, "lon": fix.lon, "time": fix.time,
-                                   "accuracy": round(fix.accuracy), "stale": stale}
-                now = int(time.time())
+                    fix = finder.newest_coord_fix(fixes)
+                except Exception:  # noqa: BLE001
+                    fix = None
+            stale = False
+            if fix is None:
+                # Fresh locate failed/unavailable (rate-limit, offline, or no
+                # device id this cycle). Fall back to the last-known location
+                # so EVERY tracker is still evaluated and can alert this cycle.
+                tr = store.get_tracker(name)
+                if not tr or tr.get("last_lat") is None:
+                    continue
+                fix = finder.LocationFix(tr["last_lat"], tr["last_lon"],
+                                         int(tr.get("last_time") or 0),
+                                         float(tr.get("last_accuracy") or 0.0), False, "")
+                stale = True
+            if not stale:
+                store.update_location(name, fix.lat, fix.lon, fix.time, fix.accuracy)
+                store.add_event(name, "ping", "", "", fix.lat, fix.lon, 0, "Provjera")
+            cooldown = int(t.get("cooldown_seconds", default_cooldown))
+            locations[name] = {"lat": fix.lat, "lon": fix.lon, "time": fix.time,
+                               "accuracy": round(fix.accuracy), "stale": stale}
+            now = int(time.time())
 
-                # ---------------- zones (state-based) ----------------
-                for z in zones:
-                    label = z.get("label", "Zona")
-                    kind = z.get("kind", "safe")
-                    dist = haversine_m(fix.lat, fix.lon, float(z["lat"]), float(z["lon"]))
-                    inside = dist <= float(z["radius_m"])
-                    bad = (kind == "safe" and not inside) or (kind == "nogo" and inside)
+            # ---------------- zones (state-based) ----------------
+            for z in zones:
+                label = z.get("label", "Zona")
+                kind = z.get("kind", "safe")
+                dist = haversine_m(fix.lat, fix.lon, float(z["lat"]), float(z["lon"]))
+                inside = dist <= float(z["radius_m"])
+                bad = (kind == "safe" and not inside) or (kind == "nogo" and inside)
 
-                    st = store.get_zone_state(name, label)
-                    prev_bad = bool(st["inside"]) if st else False
-                    last_alert = int(st["last_alert"]) if st else 0
+                st = store.get_zone_state(name, label)
+                prev_bad = bool(st["inside"]) if st else False
+                last_alert = int(st["last_alert"]) if st else 0
 
-                    if bad:
-                        fire = (not prev_bad) or (now - last_alert >= cooldown)
-                        if fire:
-                            if kind == "safe" and z.get("alert_exit", True):
-                                _emit(events, store, email_cfg, push_cfg, name, "exit",
-                                      label, kind, fix, dist, f"Izašao iz zone '{label}'")
-                                last_alert = now
-                            elif kind == "nogo" and z.get("alert_enter", True):
-                                _emit(events, store, email_cfg, push_cfg, name, "enter",
-                                      label, kind, fix, dist, f"Ušao u NO-GO zonu '{label}'")
-                                last_alert = now
-                        store.set_zone_state(name, label, True, last_alert)
-                    else:
-                        if prev_bad:
-                            if kind == "safe" and z.get("alert_enter", True):
-                                _emit(events, store, email_cfg, push_cfg, name, "enter",
-                                      label, kind, fix, dist, f"Vratio se u zonu '{label}'")
-                            elif kind == "nogo" and z.get("alert_exit", True):
-                                _emit(events, store, email_cfg, push_cfg, name, "exit",
-                                      label, kind, fix, dist, f"Izašao iz NO-GO zone '{label}'")
-                        store.set_zone_state(name, label, False, last_alert)
-
-                # ---------------- leash (distance from phone) ----------------
-                leash = t.get("leash") or {}
-                if leash.get("enabled") and phone_lat is not None and phone_lon is not None:
-                    d = haversine_m(fix.lat, fix.lon, float(phone_lat), float(phone_lon))
-                    bad = d > float(leash.get("max_distance_m", 100))
-                    st = store.get_zone_state(name, "__leash__")
-                    prev_bad = bool(st["inside"]) if st else False
-                    last_alert = int(st["last_alert"]) if st else 0
-                    if bad:
-                        if (not prev_bad) or (now - last_alert >= cooldown):
-                            _emit(events, store, email_cfg, push_cfg, name, "leash",
-                                  "", "", fix, d, f"Dalje od tebe: {d:.0f} m")
+                if bad:
+                    fire = (not prev_bad) or (now - last_alert >= cooldown)
+                    if fire:
+                        if kind == "safe" and z.get("alert_exit", True):
+                            _emit(events, store, email_cfg, push_cfg, name, "exit",
+                                  label, kind, fix, dist, f"Izašao iz zone '{label}'")
                             last_alert = now
-                        store.set_zone_state(name, "__leash__", True, last_alert)
-                    else:
-                        store.set_zone_state(name, "__leash__", False, last_alert)
+                        elif kind == "nogo" and z.get("alert_enter", True):
+                            _emit(events, store, email_cfg, push_cfg, name, "enter",
+                                  label, kind, fix, dist, f"Ušao u NO-GO zonu '{label}'")
+                            last_alert = now
+                    store.set_zone_state(name, label, True, last_alert)
+                else:
+                    if prev_bad:
+                        if kind == "safe" and z.get("alert_enter", True):
+                            _emit(events, store, email_cfg, push_cfg, name, "enter",
+                                  label, kind, fix, dist, f"Vratio se u zonu '{label}'")
+                        elif kind == "nogo" and z.get("alert_exit", True):
+                            _emit(events, store, email_cfg, push_cfg, name, "exit",
+                                  label, kind, fix, dist, f"Izašao iz NO-GO zone '{label}'")
+                    store.set_zone_state(name, label, False, last_alert)
 
-            return json.dumps({"ok": True, "events": events, "locations": locations})
+            # ---------------- leash (distance from phone) ----------------
+            leash = t.get("leash") or {}
+            if leash.get("enabled") and phone_lat is not None and phone_lon is not None:
+                d = haversine_m(fix.lat, fix.lon, float(phone_lat), float(phone_lon))
+                bad = d > float(leash.get("max_distance_m", 100))
+                st = store.get_zone_state(name, "__leash__")
+                prev_bad = bool(st["inside"]) if st else False
+                last_alert = int(st["last_alert"]) if st else 0
+                if bad:
+                    if (not prev_bad) or (now - last_alert >= cooldown):
+                        _emit(events, store, email_cfg, push_cfg, name, "leash",
+                              "", "", fix, d, f"Dalje od tebe: {d:.0f} m")
+                        last_alert = now
+                    store.set_zone_state(name, "__leash__", True, last_alert)
+                else:
+                    store.set_zone_state(name, "__leash__", False, last_alert)
+
+        return json.dumps({"ok": True, "events": events, "locations": locations})
     except Exception as exc:  # noqa: BLE001
         return json.dumps({"ok": False, "error": f"{exc}", "trace": traceback.format_exc()})
 

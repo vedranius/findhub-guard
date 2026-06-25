@@ -82,4 +82,6 @@
     <string name="clear_btn">Obriši</string>
     <string name="copied">Kopirano u međuspremnik</string>
     <string name="crash_empty">Nema zabilježenih padova.</string>
+    <string name="timeline_hint">dodir reda = prikaži na karti, dugi pritisak = kopiraj</string>
+    <string name="timeline_truncated">Prikazano %1$d najnovijih od %2$d provjera</string>
 </resources>
