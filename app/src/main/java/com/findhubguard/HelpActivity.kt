@@ -92,6 +92,18 @@ class HelpActivity : AppCompatActivity() {
             append(getString(R.string.help_settings))
             append(nl)
 
+            // --- BLE PROXIMITY ---
+            append("▸ BLE proximity")
+            append("\n")
+            append(getString(R.string.help_ble))
+            append(nl)
+
+            // --- TRACKER ICONS ---
+            append("▸ Tracker icons")
+            append("\n")
+            append(getString(R.string.help_icons))
+            append(nl)
+
             // --- LIMITATIONS ---
             append("━".repeat(30))
             append(nl)

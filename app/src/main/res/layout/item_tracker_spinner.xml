@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:paddingStart="4dp" android:paddingEnd="8dp" android:paddingTop="6dp" android:paddingBottom="6dp">
+
+    <ImageView android:id="@+id/trackerIcon"
+        android:layout_width="28dp" android:layout_height="28dp"
+        android:layout_marginEnd="10dp"
+        android:scaleType="centerCrop"
+        android:contentDescription="@string/tracker_icon"/>
+
+    <TextView android:id="@+id/trackerName"
+        android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+        android:singleLine="true"
+        android:ellipsize="end"/>
+</LinearLayout>

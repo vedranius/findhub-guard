@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -63,8 +64,8 @@ class SoundFinderActivity : AppCompatActivity() {
     private var sampleData: FloatArray? = null
 
     companion object {
-        private const val SAMPLE_FILE = "tracker_sample_v4.dat"
-        private const val CORRWindowSize = 4000  // 250ms @ 16 kHz
+        private const val SAMPLE_FILE = "tracker_sample_v5.dat"
+        private const val CORRWindowSize = 8000  // 500ms @ 16 kHz
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,6 +77,9 @@ class SoundFinderActivity : AppCompatActivity() {
         stateText = findViewById(R.id.state)
         distText = findViewById(R.id.distText)
         name = intent.getStringExtra("name")
+        val iconRef = Prefs(this).getIcon(name ?: "")
+        findViewById<ImageView>(R.id.trackerIcon).setImageDrawable(
+            TrackerIconHelper.loadIcon(this, iconRef))
         findViewById<TextView>(R.id.trackerName).text = name ?: ""
 
         findViewById<Button>(R.id.ringAgain).setOnClickListener { ringStart() }
@@ -84,7 +88,7 @@ class SoundFinderActivity : AppCompatActivity() {
 
         loadSample()
         updateSampleStatus()
-        initBandpass(3000.0, 3000.0, 16000.0)
+        initBandpass(1500.0, 1000.0, 16000.0)
         ringStart()
         ensureMicThenListen()
         showDistance()
@@ -171,7 +175,7 @@ class SoundFinderActivity : AppCompatActivity() {
             val buf = ShortArray(bufSize)
             try {
                 rec.startRecording()
-                val deadline = System.currentTimeMillis() + 5000
+                val deadline = System.currentTimeMillis() + 6000
                 while (recordingSample && System.currentTimeMillis() < deadline) {
                     val read = rec.read(buf, 0, buf.size)
                     if (read > 0) for (i in 0 until read) capture.add(buf[i])
@@ -190,15 +194,26 @@ class SoundFinderActivity : AppCompatActivity() {
             // Convert to float
             val floatArr = FloatArray(capture.size) { capture[it].toFloat() / 32768f }
 
-            // Find the loudest 250ms segment (the beep)
+            // Apply bandpass filter to isolate the beep frequencies
+            val bpFilter = doubleArrayOf(0.0, 0.0) // temp state
+            val filtered = FloatArray(floatArr.size)
+            var z1 = 0.0; var z2 = 0.0
+            for (i in floatArr.indices) {
+                val y = bpB0 * floatArr[i] + z1
+                z1 = bpB1 * floatArr[i] - bpA1 * y + z2
+                z2 = bpB2 * floatArr[i] - bpA2 * y
+                filtered[i] = y.toFloat()
+            }
+
+            // Find the loudest 500ms segment (the beep) using filtered signal
             val segLen = CORRWindowSize
             var bestEnergy = 0.0; var bestIdx = 0
-            for (i in 0..floatArr.size - segLen step segLen / 5) {
+            for (i in 0..filtered.size - segLen step segLen / 5) {
                 var e = 0.0
-                for (j in i until i + segLen) e += floatArr[j] * floatArr[j]
+                for (j in i until i + segLen) e += filtered[j] * filtered[j]
                 if (e > bestEnergy) { bestEnergy = e; bestIdx = i }
             }
-            val beep = floatArr.copyOfRange(bestIdx, min(bestIdx + segLen, floatArr.size))
+            val beep = filtered.copyOfRange(bestIdx, min(bestIdx + segLen, filtered.size))
             // Normalise to peak ±1
             val peak = beep.maxOfOrNull { abs(it) } ?: 1f
             val norm = FloatArray(beep.size) { beep[it] / max(peak, 0.01f) }
@@ -268,7 +283,7 @@ class SoundFinderActivity : AppCompatActivity() {
     private fun startListening() {
         if (recording) return
         recording = true
-        initBandpass(3000.0, 3000.0, 16000.0)
+        initBandpass(1500.0, 1000.0, 16000.0)
 
         audioThread = Thread {
             val sr = 16000
@@ -290,6 +305,11 @@ class SoundFinderActivity : AppCompatActivity() {
             var corrPos = 0; var corrFull = false
             // Envelope buffer (smoothed energy)
             var envelope = 0.0
+            // AGC: running RMS for automatic gain control
+            var agcRms = 0.001
+            val AGC_TARGET = 0.15
+            val AGC_ATTACK = 0.05
+            val AGC_DECAY = 0.005
 
             val buf = ShortArray(bufSize)
             try {
@@ -303,10 +323,21 @@ class SoundFinderActivity : AppCompatActivity() {
                     for (i in 0 until read) {
                         val s = buf[i].toDouble() / 32768.0
                         sumRaw += s * s
-                        val filtered = filterSample(s)
+
+                        // Update running RMS for AGC (per-sample exponential)
+                        val absS = abs(s)
+                        if (absS > agcRms) agcRms += AGC_ATTACK * (absS - agcRms)
+                        else agcRms += AGC_DECAY * (absS - agcRms)
+                        if (agcRms < 0.0001) agcRms = 0.0001
+
+                        // Apply AGC: normalize to target level
+                        val gain = (AGC_TARGET / agcRms).coerceIn(0.5, 50.0)
+                        val gained = (s * gain).coerceIn(-1.0, 1.0)
+
+                        val filtered = filterSample(gained)
                         sumFiltered += filtered * filtered
 
-                        corrWindow[corrPos] = s.toFloat()
+                        corrWindow[corrPos] = gained.toFloat()
                         corrPos = (corrPos + 1) % corrWindow.size
                         if (corrPos == 0) corrFull = true
                     }
@@ -315,7 +346,7 @@ class SoundFinderActivity : AppCompatActivity() {
                     val rmsRaw = sqrt(sumRaw / read)
 
                     // Smoothed envelope (fast rise, slow fall)
-                    val target = rmsFiltered * 3000.0
+                    val target = rmsFiltered * 8000.0
                     envelope = if (target > envelope) envelope * 0.3 + target * 0.7
                                else envelope * 0.85 + target * 0.15
 
@@ -330,8 +361,8 @@ class SoundFinderActivity : AppCompatActivity() {
                         level = (corr * 80.0 + energyFactor * 20.0).coerceIn(0.0, 100.0)
                     } else {
                         // Fallback: bandpass energy only
-                        rollingMax = max(rollingMax * 0.993, envelope)
-                        if (rollingMax < 20.0) rollingMax = 20.0
+                        rollingMax = max(rollingMax * 0.998, envelope)
+                        if (rollingMax < 5.0) rollingMax = 5.0
                         level = (envelope / rollingMax * 100.0).coerceIn(0.0, 100.0)
                     }
                     main.post { updateUi(level) }
@@ -351,7 +382,7 @@ class SoundFinderActivity : AppCompatActivity() {
         if (signal.size < template.size) return 0.0
         val n = template.size
         var best = 0.0
-        val step = max(1, n / 8)
+        val step = max(1, n / 16)
         var pos = 0
         while (pos <= signal.size - n) {
             var corr = 0.0; var normS = 0.0; var normT = 0.0

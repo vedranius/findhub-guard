@@ -137,7 +137,7 @@
     <string name="help_check_now">Sends a location request to Google\'s Find My Device network.  Other Android phones nearby detect the tracker\'s Bluetooth signal and report its position to Google.  This can take a few seconds; the result depends on whether any phone has seen the tracker recently.</string>
     <string name="help_ring">Makes the tracker play its built-in beep sound.  Short press = start ringing, long press = stop.  Useful for finding it by ear when you\'re close.</string>
     <string name="help_navigate">Opens Google Maps with driving/walking directions to the tracker\'s last known GPS location.  You need to press Check now first to get a location.</string>
-    <string name="help_sound">Opens the Sound Finder screen.  The tracker starts beeping and the phone microphone listens.  Uses a bandpass filter (1.5–5 kHz) to detect the beep.  For better accuracy, tap Record Sample while the tracker beeps — the app records the specific sound pattern and uses Shazam-like cross-correlation to match it.  Walk slowly and turn — the meter rises as you get closer.  Also shows GPS distance to the tracker.</string>
+    <string name="help_sound">Opens the Sound Finder screen.  The tracker starts beeping and the phone microphone listens.  Uses a narrow bandpass filter (1–2 kHz) with automatic gain control (AGC) to detect the beep even at a distance.  For better accuracy, tap Record Sample while the tracker beeps — the app records the specific sound pattern and uses Shazam-like cross-correlation to match it.  Walk slowly and turn — the meter rises as you get closer.  Also shows GPS distance to the tracker.</string>
     <string name="help_live">Turns on Live mode: automatically re-checks the tracker location every 45 seconds while you keep the app open.  Good for real-time tracking while moving.</string>
     <string name="help_guard">Guard (background monitoring): runs a foreground service that checks geofences and leash alarms at the interval you set (minimum 1 minute).  Works even when the app is in the background.  A persistent notification shows that monitoring is active.  Tap again to stop.</string>
     <string name="help_zones">Define geographic zones around the tracker.  Two types:\n\n• Safe zone (green): alerts you when the tracker LEAVES the zone.\n• No-go zone (red): alerts you when the tracker ENTERS the zone.\n\nTwo shapes: circular (center + radius) or polygon (finger-drawn).  Use the radius slider to set the size, then tap Add zone.  Long-press the button to draw a custom polygon shape.</string>
@@ -145,7 +145,28 @@
     <string name="help_save">Saves all current zone and interval settings for the selected tracker and starts/restarts the background Guard service.  You must tap Save after making changes!</string>
     <string name="help_timeline">Shows the tracker\'s movement history on a map for a chosen period (today, yesterday, 7 days, 30 days, or all time).  Tap a point to focus on it; long-press to copy coordinates.</string>
     <string name="help_log">Overview of all trackers (last ping, last enter/exit events), a chronological event log, and a crash/error log you can copy and share for debugging.</string>
-    <string name="help_settings">Per-tracker settings:\n• Device type (Object / Pet) and species\n• Notification toggles (enter / exit)\n• Custom notification sounds for enter and exit events\n• Leash: alert when the tracker is farther than X meters from your phone\n• Re-alert frequency: how often to repeat an alarm while the tracker stays outside the zone</string>
+    <string name="help_settings">Per-tracker settings:\n• Tracker icon for quick visual identification\n• Device type (Object / Pet) and species\n• Notification toggles (enter / exit)\n• Custom notification sounds for enter and exit events\n• Leash: alert when the tracker is farther than X meters from your phone\n• Re-alert frequency: how often to repeat an alarm while the tracker stays outside the zone</string>
+    <string name="help_ble">BLE proximity scanning uses your phone\'s Bluetooth to detect nearby Google Find My tags.  The scanner looks for Eddystone service UUID (0xFEAA) and Google manufacturer data (0x0157).  When a matching device is detected, the app shows its RSSI signal strength as a percentage and approximate distance.\n\nIMPORTANT: Google tags rotate their Bluetooth addresses for privacy, so detection may be unreliable.  This feature works best when you\'re within 10–30 meters.  The Bluetooth permissions (BLUETOOTH_SCAN, BLUETOOTH_CONNECT) are required for this scanning on Android 12+.</string>
+    <string name="help_icons">You can assign a custom icon to each tracker for easy identification.  Choose from 12 built-in icons (camera, wallet, pet, car, etc.) or upload your own photo.  Custom photos can be cropped and zoomed to fit the icon shape.  Icons appear in the tracker list, spinner, and sound finder screen.</string>
     <string name="help_limitations_title">Limitations</string>
-    <string name="help_limitations">• Google tags have NO UWB chip — a direction arrow is not possible.\n• Google rate-limits location refresh (often only every few hours).\n• Battery level is not exposed by Google\'s API.\n• The app uses unofficial/reverse-engineered Google protocols that may break.\n• Bluetooth proximity (BLE RSSI) is not possible because Google tags rotate their Bluetooth IDs for privacy.</string>
+    <string name="help_limitations">• Google tags have NO UWB chip — a direction arrow is not possible.\n• Google rate-limits location refresh (often only every few hours).\n• Battery level is not exposed by Google\'s API.\n• The app uses unofficial/reverse-engineered Google protocols that may break.\n• Bluetooth proximity (BLE RSSI) is limited because Google tags rotate their Bluetooth IDs for privacy.</string>
+
+    <!-- Tracker icons -->
+    <string name="tracker_icon">Tracker icon</string>
+    <string name="change_icon">Change icon</string>
+    <string name="icon_default">Default</string>
+    <string name="icon_camera">Camera</string>
+    <string name="icon_wallet">Wallet</string>
+    <string name="icon_backpack">Backpack</string>
+    <string name="icon_bag">Bag</string>
+    <string name="icon_dog">Dog</string>
+    <string name="icon_cat">Cat</string>
+    <string name="icon_car">Car</string>
+    <string name="icon_bicycle">Bicycle</string>
+    <string name="icon_laptop">Laptop</string>
+    <string name="icon_keys">Keys</string>
+    <string name="icon_tag">Tag</string>
+    <string name="icon_custom">Custom photo</string>
+    <string name="pick_icon">Pick an icon</string>
+    <string name="icon_picker_title">Choose tracker icon</string>
 </resources>

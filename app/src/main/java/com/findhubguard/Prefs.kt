@@ -45,10 +45,22 @@ class Prefs(ctx: Context) {
         if (!m.has("leashEnabled")) m.put("leashEnabled", false)
         if (!m.has("leashMax")) m.put("leashMax", 100)
         if (!m.has("alertEvery")) m.put("alertEvery", 30)
+        if (!m.has("icon")) m.put("icon", "builtin:ic_tracker_default")
         return m
     }
     fun setMeta(name: String, meta: JSONObject) {
         val a = allMeta(); a.put(name, meta); sp.edit().putString("meta", a.toString()).apply()
+    }
+
+    fun getIcon(name: String): String {
+        return allMeta().optJSONObject(name)?.optString("icon", "builtin:ic_tracker_default")
+            ?: "builtin:ic_tracker_default"
+    }
+
+    fun setIcon(name: String, icon: String) {
+        val m = getMeta(name)
+        m.put("icon", icon)
+        setMeta(name, m)
     }
 
     fun emailJson(): JSONObject = JSONObject(sp.getString("email", "{}") ?: "{}")

@@ -1,29 +1,84 @@
-# FindHub Guard 1.4.1 — čitljivi gumbi + traženje zvukom
+# FindHub Guard v1.4.4-Mimo
 
-## Popravljeni gumbi (oba jezika)
-Akcijski gumbi više se ne lome u ružne redove. Sad su **kompaktni — ikona iznad
-kratke oznake** u jednom redu:
-- **Provjeri sad** — glavni gumb preko cijele širine.
-- **Zvoni · Navigiraj · Zvuk** u jednom redu.
-- **Live · Čuvar** u drugom (stanje se vidi kvačicom ✓).
-Oznake su skraćene (npr. „Praćenje: UKLJUČENO" → „Čuvar ✓"), pa ništa ne strši.
+## New: Tracker Icons
+- Assign a custom icon to each tracker for quick visual identification
+- 12 built-in icons: default, camera, wallet, backpack, bag, dog, cat, car, bicycle, laptop, keys, tag
+- Upload your own photo with built-in crop & zoom (square crop, 256×256 output)
+- Icons appear in the tracker list, spinner dropdown, and sound finder screen
+- Choose icons from Settings → "Change icon" button
 
-## Novo: traženje po zvuku 🔊
-Novi gumb **Zvuk** otvara ekran koji **zvoni tag i sluša mikrofonom**, pa prikazuje
-**veliki mjerač jačine** koji raste kako se približavaš zvuku pištanja
-(**🔥 toplije / ❄️ hladnije**). Posebno korisno ako se pištanje slabo čuje.
+## Improved: Sound Finder Sensitivity
+- Shifted bandpass filter center from 3000 Hz to **1500 Hz** (matching actual tracker beep frequency ~1–2 kHz)
+- Narrowed bandwidth from 3000 Hz to **1000 Hz** for better ambient noise rejection
+- Added **automatic gain control (AGC)** to normalize quiet environments — boosts weak signals
+- Increased energy multiplier from 3000× to **8000×** for better distant-beep detection
+- Slower rolling baseline decay (0.998 vs 0.993) for improved far-field sensitivity
+- Lowered baseline floor from 20.0 to **5.0** to allow detection of quieter sounds
+- Larger cross-correlation window: **500ms** (8000 samples) vs 250ms for better pattern matching
+- Finer cross-correlation step: **n/16** vs n/8 for more precise alignment
+- Sample recording now uses bandpass filter to isolate the beep before pattern extraction
 
-## Iskreno o ograničenjima (da znaš što je realno)
-- **Strelica smjera (kao Apple):** nije moguća — Google tagovi nemaju UWB čip.
-  Zato vodimo po **jačini zvuka**, ne po smjeru.
-- **BLE proximity „toplo/hladno":** Google tagovi rotiraju enkriptirani Bluetooth
-  ID radi privatnosti, pa se *tvoj* tag ne može pouzdano izdvojiti iz drugih
-  signala — zbog toga nije ugrađeno (mjerač zvukom je pouzdaniji put).
-- **Daljinsko pojačavanje zvuka na maksimum:** API ne nudi kontrolu glasnoće —
-  tag zvoni svojom fiksnom glasnoćom; ne može se promijeniti izvana.
+## Updated: Help Screen
+- New **BLE proximity** section explaining how Bluetooth scanning works and what the permissions do
+- New **Tracker Icons** section
+- Updated Sound Finder documentation with AGC and filter details
+- Updated Settings section to mention tracker icons
 
-## Ostalo
-- Nova dozvola: mikrofon (samo za traženje zvukom; traži se tek kad uđeš u taj ekran).
+## Updated: Documentation
+- Full English README (replaced Croatian)
+- Comprehensive English release notes covering v1.4.0–v1.4.4
 
-## Instalacija
-Preko prethodne, bez brisanja. `FindHubGuard-v1.4.1.apk` iz Releases (Latest).
+---
+
+# FindHub Guard v1.4.3-Mimo
+
+## Fixed
+- Restored missing `kotlin.math.sin`/`cos` imports in SoundFinderActivity that caused build failure
+
+---
+
+# FindHub Guard v1.4.2-Mimo
+
+## Fixed
+- **Timeline crash**: NullPointerException when `map.repository` was null before layout
+- **Polygon zone save**: button now correctly calls `finishDrawZone()` instead of `cancelDrawZone()`
+- **Polygon zone load**: handles missing `radius_m` field with `optDouble` fallback
+
+## New
+- **Polygon zone type picker dialog**: choose between Circle (radius) and Polygon (draw on map)
+- Long-press the "Add zone" button to cancel polygon drawing
+
+---
+
+# FindHub Guard v1.4.1-Mimo
+
+## New: Sound-based Tag Finder
+- Opens a screen where the tracker beeps and the phone microphone listens
+- Bandpass filter (1.5–4.5 kHz) isolates the beep from ambient noise
+- Large circular progress meter shows warmer/colder as you approach
+- **Record sample**: tap while the tracker beeps to record the pattern; the app uses Shazam-like cross-correlation for better accuracy
+- GPS distance to tracker displayed
+
+## Improved: Compact Action Buttons
+- Icon-over-label layout for Ring, Navigate, Sound, Live, Guard buttons
+- Labels shortened to prevent ugly text wrapping
+- Buttons fit neatly in one row each
+
+## New: BLE Proximity Scanning
+- Detects nearby Google Find My tags via Bluetooth (Eddystone UUID 0xFEAA + Google manufacturer data 0x0157)
+- Shows RSSI signal strength as percentage and approximate distance
+- Note: detection is limited due to Google's rotating Bluetooth addresses
+
+## New: Polygon Zone Drawing
+- Draw custom polygon shapes on the map for geofencing
+- Tap to add points, tap "Done" to save, long-press to cancel
+- Works alongside circular radius zones
+
+## New: Help Screen
+- Detailed help explaining every button and feature
+- Accessed via ? button in the toolbar
+- Covers: Check now, Ring, Navigate, Sound, Live, Guard, Zones, Interval, Save, Timeline, Log, Settings, Limitations
+
+## Also
+- New microphone permission (only requested when entering the sound finder screen)
+- Bluetooth permissions added for BLE scanning (Android 12+)

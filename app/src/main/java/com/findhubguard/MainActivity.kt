@@ -7,10 +7,12 @@ import android.os.Build
 import android.os.Bundle
 import android.location.Geocoder
 import android.view.View
+import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
@@ -358,8 +360,25 @@ class MainActivity : AppCompatActivity() {
             }
             val arr = res.getJSONArray("trackers")
             trackerNames = (0 until arr.length()).map { arr.getJSONObject(it).getString("name") }
-            spinner.adapter = ArrayAdapter(this@MainActivity,
-                android.R.layout.simple_spinner_dropdown_item, trackerNames)
+            spinner.adapter = object : ArrayAdapter<String>(this@MainActivity,
+                R.layout.item_tracker_spinner, R.id.trackerName, trackerNames) {
+                override fun getView(pos: Int, convertView: View?, parent: ViewGroup): View {
+                    val view = convertView ?: layoutInflater.inflate(R.layout.item_tracker_spinner, parent, false)
+                    view.findViewById<TextView>(R.id.trackerName).text = trackerNames[pos]
+                    val iconRef = prefs.getIcon(trackerNames[pos])
+                    view.findViewById<ImageView>(R.id.trackerIcon).setImageDrawable(
+                        TrackerIconHelper.loadIcon(this@MainActivity, iconRef))
+                    return view
+                }
+                override fun getDropDownView(pos: Int, convertView: View?, parent: ViewGroup): View {
+                    val view = convertView ?: layoutInflater.inflate(R.layout.item_tracker_spinner, parent, false)
+                    view.findViewById<TextView>(R.id.trackerName).text = trackerNames[pos]
+                    val iconRef = prefs.getIcon(trackerNames[pos])
+                    view.findViewById<ImageView>(R.id.trackerIcon).setImageDrawable(
+                        TrackerIconHelper.loadIcon(this@MainActivity, iconRef))
+                    return view
+                }
+            }
             spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                 override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) =
                     onTrackerSelected(trackerNames[pos])

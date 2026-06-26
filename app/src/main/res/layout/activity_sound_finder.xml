@@ -14,8 +14,16 @@
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" android:gravity="center_horizontal" android:padding="20dp">
 
-            <TextView android:id="@+id/trackerName" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.Material3.TitleMedium" android:paddingBottom="6dp"/>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical" android:paddingBottom="6dp">
+                <ImageView android:id="@+id/trackerIcon"
+                    android:layout_width="32dp" android:layout_height="32dp"
+                    android:layout_marginEnd="8dp"
+                    android:scaleType="centerCrop"
+                    android:contentDescription="@string/tracker_icon"/>
+                <TextView android:id="@+id/trackerName" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium"/>
+            </LinearLayout>
 
             <TextView android:id="@+id/distText" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:paddingBottom="18dp"

@@ -137,7 +137,7 @@
     <string name="help_check_now">Šalje zahtjev za lokaciju Googleovoj Find My Device mreži.  Drugi Android telefoni u blizini otkrivaju Bluetooth signal trackera i šalju njegovu poziciju Googleu.  To može potrajati nekoliko sekundi; rezultat ovisi o tome je li neki telefon nedavno vidio tracker.</string>
     <string name="help_ring">Aktivira tracker da svira svoj ugrađeni zvuk.  Kratki pritisak = počni zvoniti, dugi pritisak = prestani.  Korisno za pronalaženje po zvuku kad si blizu.</string>
     <string name="help_navigate">Otvara Google Maps s navigacijom do zadnje poznate GPS lokacije trackera.  Prvo pritisni Provjeri sad da dobiješ lokaciju.</string>
-    <string name="help_sound">Otvara ekran Traženja zvukom.  Tracker počne pištati i mikrofon telefona sluša.  Koristi bandpass filter (1.5–5 kHz) za detekciju beepa.  Za bolju točnost, pritisni Snimaj sample dok tracker zvoni — app snima specifični pattern zvuka i koristi Shazam-like korelaciju za podudaranje.  Polako hodaj i okreći se — pokazatelj raste kako se približavaš.  Također prikazuje GPS udaljenost do trackera.</string>
+    <string name="help_sound">Otvara ekran Traženja zvukom.  Tracker počne pištati i mikrofon telefona sluša.  Koristi uski bandpass filter (1–2 kHz) s automatskom kontrolom pojačanja (AGC) za detekciju beepa čak i na daljinu.  Za bolju točnost, pritisni Snimaj sample dok tracker zvoni — app snima specifični pattern zvuka i koristi Shazam-like korelaciju za podudaranje.  Polako hodaj i okreći se — pokazatelj raste kako se približavaš.  Također prikazuje GPS udaljenost do trackera.</string>
     <string name="help_live">Uključuje Live mod: automatski ponovno provjerava lokaciju trackera svakih 45 sekundi dok držiš app otvorenim.  Korisno za praćenje u stvarnom vremenu dok se krećeš.</string>
     <string name="help_guard">Čuvar (praćenje u pozadini): pokreće foreground servis koji provjerava geofence i leash alarme na interval koji postaviš (minimalno 1 minuta).  Radi čak i kad je app u pozadini.  Trajna obavijest pokazuje da je praćenje aktivno.  Pritisni ponovno za zaustavljanje.</string>
     <string name="help_zones">Definiraj geografske zone oko trackera.  Dva tipa:\n\n• Sigurna zona (zeleno): alarm kad tracker IZAĐE iz zone.\n• Zabranjena zona (crveno): alarm kad tracker UĐE u zonu.\n\nDva oblika: kružna (centar + radijus) ili poligon (prstom nacrtana).  Koristi klizač radijusa za veličinu, pa pritisni Dodaj zonu.  Dugi pritisak na gumb za crtanje poligona.</string>
@@ -145,7 +145,28 @@
     <string name="help_save">Sprema sve trenutne postavke zona i intervala za odabrani tracker i pokreće/ponovno pokreće servis Čuvara u pozadini.  Moraš pritisnuti Spremi nakon promjena!</string>
     <string name="help_timeline">Prikazuje povijest kretanja trackera na karti za odabrano razdoblje (danas, jučer, 7 dana, 30 dana ili sve).  Dodirni točku za fokus; dugi pritisak za kopiranje koordinata.</string>
     <string name="help_log">Pregled svih trackera (zadnji ping, zadnji ulaz/izlaz), kronološki log događaja i log padova/grešaka koji se može kopirati i dijeliti za otklanjanje problema.</string>
-    <string name="help_settings">Postavke po trackeru:\n• Tip uređaja (Objekt / Ljubimac) i vrsta\n• Prekidači obavijesti (ulaz / izlaz)\n• Prilagođeni zvukovi obavijesti za ulaz i izlaz\n• Leash: alarm kad je tracker dalje od X metara od tvog telefona\n• Učestalost ponovnog alarma: koliko često ponoviti alarm dok tracker ostaje vani</string>
+    <string name="help_settings">Postavke po trackeru:\n• Ikona trackera za brzu vizualnu identifikaciju\n• Tip uređaja (Objekt / Ljubimac) i vrsta\n• Prekidači obavijesti (ulaz / izlaz)\n• Prilagođeni zvukovi obavijesti za ulaz i izlaz\n• Leash: alarm kad je tracker dalje od X metara od tvog telefona\n• Učestalost ponovnog alarma: koliko često ponoviti alarm dok tracker ostaje vani</string>
+    <string name="help_ble">BLE skeniranje blizine koristi Bluetooth tvog telefona za otkrivanje obližnjih Google Find My tagova.  Skenira za Eddystone UUID servisa (0xFEAA) i Google podacima proizvođača (0x0157).  Kad se otkrije odgovarajući uređaj, app prikazuje jačinu RSSI signala kao postotak i približnu udaljenost.\n\nVAŽNO: Google tagovi rotiraju Bluetooth adrese iz privatnosti, pa otkrivanje može biti nepouzdano.  Ova značajka najbolje radi unutar 10–30 metara.  Bluetooth dozvole (BLUETOOTH_SCAN, BLUETOOTH_CONNECT) potrebne su za ovo skeniranje na Android 12+.</string>
+    <string name="help_icons">Možeš dodijeliti prilagođenu ikonu svakom trackeru za lakšu identifikaciju.  Odaberi među 12 ugrađenih ikona (fotoaparat, novčanik, ljubimac, auto itd.) ili prenesi vlastitu fotografiju.  Prilagođene fotografije mogu se obrezati i zumirati u oblik ikone.  Ikone se pojavljuju u popisu trackera, spinneru i ekranu traženja zvukom.</string>
     <string name="help_limitations_title">Ograničenja</string>
-    <string name="help_limitations">• Google tagovi NEMAJU UWB čip — strelica smjera nije moguća.\n• Google ograničava osvježavanje lokacije (često samo svakih nekoliko sati).\n• Razina baterije nije izložena Googleovim API-jem.\n• App koristi neslužbene/reverzno inženjerizirane Google protokole koji mogu prestati raditi.\n• Bluetooth proximitet (BLE RSSI) nije moguć jer Google tagovi rotiraju svoje Bluetooth ID-ove iz privatnosti.</string>
+    <string name="help_limitations">• Google tagovi NEMAJU UWB čip — strelica smjera nije moguća.\n• Google ograničava osvježavanje lokacije (često samo svakih nekoliko sati).\n• Razina baterije nije izložena Googleovim API-jem.\n• App koristi neslužbene/reverzno inženjerizirane Google protokole koji mogu prestati raditi.\n• Bluetooth proximitet (BLE RSSI) je ograničen jer Google tagovi rotiraju svoje Bluetooth ID-ove iz privatnosti.</string>
+
+    <!-- Ikone trackera -->
+    <string name="tracker_icon">Ikona trackera</string>
+    <string name="change_icon">Promijeni ikonu</string>
+    <string name="icon_default">Zadana</string>
+    <string name="icon_camera">Fotoaparat</string>
+    <string name="icon_wallet">Novčanik</string>
+    <string name="icon_backpack">Ruksak</string>
+    <string name="icon_bag">Torba</string>
+    <string name="icon_dog">Pas</string>
+    <string name="icon_cat">Mačka</string>
+    <string name="icon_car">Auto</string>
+    <string name="icon_bicycle">Bicikl</string>
+    <string name="icon_laptop">Laptop</string>
+    <string name="icon_keys">Ključevi</string>
+    <string name="icon_tag">Tag</string>
+    <string name="icon_custom">Prilagođena fotografija</string>
+    <string name="pick_icon">Odaberi ikonu</string>
+    <string name="icon_picker_title">Odaberi ikonu trackera</string>
 </resources>
