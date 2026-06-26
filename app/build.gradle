@@ -12,8 +12,8 @@ android {
         applicationId 'com.findhubguard'
         minSdk 24
         targetSdk 34
-        versionCode 15
-        versionName '1.4.2-Mimo'
+        versionCode 16
+        versionName '1.4.3-Mimo'
 
         // Keep the build to common ABIs. Each native pip wheel must exist for
         // each ABI, so fewer ABIs = faster, more reliable builds.

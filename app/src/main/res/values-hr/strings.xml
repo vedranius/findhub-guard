@@ -122,6 +122,7 @@
     <string name="snd_dist_no_location">GPS udaljenost nedostupna (još nema lokacije trackera)</string>
     <string name="snd_dist_fmt">Udaljenost do trackera: %1$s</string>
     <string name="snd_record_btn">Snimaj sample</string>
+    <string name="snd_sample_status_ok">Sample snimljen ✓</string>
     <string name="snd_record_title">Snimi beep trackera</string>
     <string name="snd_record_msg">Tracker će početi pištati.  App će snimiti 4 sekunde audio i izdvojiti pattern pištanja.  Budi u tihoj okolini za najbolje rezultate.</string>
     <string name="snd_record_start">Počni snimanje</string>
@@ -129,6 +130,7 @@
     <string name="snd_sample_saved">Sample snimljen!  Podudaranje aktivno.</string>
     <string name="snd_sample_failed">Nije uspjelo izdvojiti sample.  Pokušaj ponovno u tišoj okolini.</string>
     <string name="no_trackers">Nije odabran tracker.</string>
+    <string name="ble_proximity_fmt">BLE blizina: %1$d%% (%2$s, %3$d dBm)</string>
 
     <!-- Help ekran -->
     <string name="help_title">Pomoć</string>

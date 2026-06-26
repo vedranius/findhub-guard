@@ -122,6 +122,7 @@
     <string name="snd_dist_no_location">GPS distance unavailable (no tracker location yet)</string>
     <string name="snd_dist_fmt">Distance to tracker: %1$s</string>
     <string name="snd_record_btn">Record sample</string>
+    <string name="snd_sample_status_ok">Sample recorded ✓</string>
     <string name="snd_record_title">Record tracker beep</string>
     <string name="snd_record_msg">The tracker will start beeping.  The app will record 4 seconds of audio and extract the beep pattern.  Make sure you are in a quiet environment for best results.</string>
     <string name="snd_record_start">Start recording</string>
@@ -129,6 +130,7 @@
     <string name="snd_sample_saved">Sample recorded!  Matching enabled.</string>
     <string name="snd_sample_failed">Could not extract beep sample.  Try again in a quieter environment.</string>
     <string name="no_trackers">No tracker selected.</string>
+    <string name="ble_proximity_fmt">BLE proximity: %1$d%% (%2$s, %3$d dBm)</string>
 
     <!-- Help screen -->
     <string name="help_title">Help</string>

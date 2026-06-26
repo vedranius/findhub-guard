@@ -79,6 +79,10 @@ class MainActivity : AppCompatActivity() {
         prefs = Prefs(this)
         val perms = mutableListOf(Manifest.permission.ACCESS_FINE_LOCATION)
         if (Build.VERSION.SDK_INT >= 33) perms.add(Manifest.permission.POST_NOTIFICATIONS)
+        if (Build.VERSION.SDK_INT >= 31) {
+            perms.add(android.Manifest.permission.BLUETOOTH_SCAN)
+            perms.add(android.Manifest.permission.BLUETOOTH_CONNECT)
+        }
         ActivityCompat.requestPermissions(this, perms.toTypedArray(), 1)
 
         map = findViewById(R.id.map)
@@ -117,8 +121,10 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btnSearch).setOnClickListener { doSearch() }
         findViewById<Button>(R.id.addZone).setOnClickListener {
-            if (drawMode) { cancelDrawZone(); return@setOnClickListener }
-            showAddZoneDialog()
+            if (drawMode) finishDrawZone() else showAddZoneDialog()
+        }
+        findViewById<Button>(R.id.addZone).setOnLongClickListener {
+            if (drawMode) { cancelDrawZone(); true } else false
         }
         findViewById<Button>(R.id.checkNow).setOnClickListener { checkNow() }
         findViewById<Button>(R.id.ring).setOnClickListener { ring(true) }
@@ -541,6 +547,22 @@ class MainActivity : AppCompatActivity() {
         override fun onStopTrackingTouch(s: SeekBar?) {}
     }
 
-    override fun onResume() { super.onResume(); map.onResume(); updateMonitorLabel() }
-    override fun onPause() { super.onPause(); map.onPause(); liveOn = false }
+    override fun onResume() {
+        super.onResume(); map.onResume(); updateMonitorLabel()
+        startBleScanning()
+    }
+    override fun onPause() {
+        super.onPause(); map.onPause(); liveOn = false
+        BleScanner.stop()
+    }
+
+    private fun startBleScanning() {
+        BleScanner.start(this) { rssi, devName ->
+            if (rssi > -100) {
+                val pct = BleScanner.rssiToPercent(rssi)
+                val dist = BleScanner.rssiToDistance(rssi)
+                info.text = getString(R.string.ble_proximity_fmt, pct, dist, rssi)
+            }
+        }
+    }
 }
