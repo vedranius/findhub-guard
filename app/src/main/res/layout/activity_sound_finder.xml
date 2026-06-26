@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="?android:attr/colorBackground">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:layout_width="match_parent" android:layout_height="?attr/actionBarSize"
+        android:background="?attr/colorPrimary" app:title="@string/snd_title"
+        app:titleTextColor="@color/white"
+        app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"/>
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:gravity="center_horizontal" android:padding="20dp">
+
+            <TextView android:id="@+id/trackerName" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium" android:paddingBottom="6dp"/>
+
+            <!-- GPS distance to tracker -->
+            <TextView android:id="@+id/distText" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:paddingBottom="18dp"
+                android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+                android:textColor="?attr/colorPrimary"
+                android:text="@string/snd_dist_loading"/>
+
+            <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/meter" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_gravity="center" android:indeterminate="false"
+                    app:indicatorSize="230dp" app:trackThickness="18dp" app:trackCornerRadius="9dp"
+                    app:indicatorColor="?attr/colorPrimary" app:trackColor="?attr/colorSurfaceVariant"/>
+                <TextView android:id="@+id/level" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_gravity="center" android:text="0%"
+                    android:textAppearance="@style/TextAppearance.Material3.DisplayMedium"
+                    android:textColor="?attr/colorPrimary"/>
+            </FrameLayout>
+
+            <TextView android:id="@+id/state" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:paddingTop="22dp" android:text="@string/snd_listening"
+                android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"/>
+
+            <TextView android:id="@+id/hint" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:paddingTop="10dp" android:gravity="center" android:text="@string/snd_hint_v2"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"/>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:layout_marginTop="22dp">
+                <com.google.android.material.button.MaterialButton android:id="@+id/ringAgain"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp" android:text="@string/snd_ring_again"
+                    app:icon="@drawable/ic_ring" app:iconGravity="textStart"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/stopClose"
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:text="@string/snd_stop"/>
+            </LinearLayout>
+
+            <com.google.android.material.card.MaterialCardView style="@style/FHG.Card"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp">
+                <TextView android:id="@+id/dirNote" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/snd_dir_note_v2"
+                    android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"/>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,94 @@
+package com.findhubguard
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+
+class Prefs(ctx: Context) {
+    private val sp = ctx.getSharedPreferences("fhg", Context.MODE_PRIVATE)
+
+    var intervalSeconds: Int
+        get() = sp.getInt("interval", 1800)
+        set(v) = sp.edit().putInt("interval", v).apply()
+
+    var cooldownSeconds: Int
+        get() = sp.getInt("cooldown", 1800)
+        set(v) = sp.edit().putInt("cooldown", v).apply()
+
+    var lastCheckTs: Long
+        get() = sp.getLong("lastCheckTs", 0L)
+        set(v) = sp.edit().putLong("lastCheckTs", v).apply()
+
+    var monitoring: Boolean
+        get() = sp.getBoolean("monitoring", false)
+        set(v) = sp.edit().putBoolean("monitoring", v).apply()
+
+    var language: String   // "" = system, "hr", "en"
+        get() = sp.getString("lang", "") ?: ""
+        set(v) = sp.edit().putString("lang", v).apply()
+
+    private fun allZones(): JSONObject = JSONObject(sp.getString("zones", "{}") ?: "{}")
+    fun getZones(name: String): JSONArray = allZones().optJSONArray(name) ?: JSONArray()
+    fun setZones(name: String, zones: JSONArray) {
+        val a = allZones(); a.put(name, zones); sp.edit().putString("zones", a.toString()).apply()
+    }
+
+    private fun allMeta(): JSONObject = JSONObject(sp.getString("meta", "{}") ?: "{}")
+    fun getMeta(name: String): JSONObject {
+        val m = allMeta().optJSONObject(name) ?: JSONObject()
+        if (!m.has("type")) m.put("type", "object")
+        if (!m.has("species")) m.put("species", "")
+        if (!m.has("notifyEnter")) m.put("notifyEnter", true)
+        if (!m.has("notifyExit")) m.put("notifyExit", true)
+        if (!m.has("soundEnter")) m.put("soundEnter", "")
+        if (!m.has("soundExit")) m.put("soundExit", "")
+        if (!m.has("leashEnabled")) m.put("leashEnabled", false)
+        if (!m.has("leashMax")) m.put("leashMax", 100)
+        if (!m.has("alertEvery")) m.put("alertEvery", 30)
+        return m
+    }
+    fun setMeta(name: String, meta: JSONObject) {
+        val a = allMeta(); a.put(name, meta); sp.edit().putString("meta", a.toString()).apply()
+    }
+
+    fun emailJson(): JSONObject = JSONObject(sp.getString("email", "{}") ?: "{}")
+    fun pushJson(): JSONObject = JSONObject(sp.getString("push", "{}") ?: "{}")
+
+    fun buildCheckConfig(dbPath: String, phoneLat: Double? = null,
+                         phoneLon: Double? = null, only: String? = null,
+                         forceName: String? = null): JSONObject {
+        val z = allZones()
+        val trackers = JSONArray()
+        val added = HashSet<String>()
+        for (name in z.keys()) {
+            val zones = z.getJSONArray(name)
+            val meta = getMeta(name)
+            val leash = JSONObject()
+                .put("enabled", meta.optBoolean("leashEnabled", false))
+                .put("max_distance_m", meta.optInt("leashMax", 100))
+            if (zones.length() == 0 && !meta.optBoolean("leashEnabled", false)) continue
+            trackers.put(JSONObject().apply { put("name", name); put("zones", zones); put("leash", leash)
+                put("cooldown_seconds", meta.optInt("alertEvery", 30) * 60) })
+            added.add(name)
+        }
+        if (forceName != null && !added.contains(forceName)) {
+            val meta = getMeta(forceName)
+            trackers.put(JSONObject().apply {
+                put("name", forceName); put("zones", getZones(forceName))
+                put("leash", JSONObject().put("enabled", meta.optBoolean("leashEnabled", false))
+                    .put("max_distance_m", meta.optInt("leashMax", 100)))
+                put("cooldown_seconds", meta.optInt("alertEvery", 30) * 60)
+            })
+        }
+        return JSONObject().apply {
+            put("db_path", dbPath)
+            put("locate_timeout_seconds", 30)
+            put("alert_cooldown_seconds", cooldownSeconds)
+            put("trackers", trackers)
+            put("email", emailJson())
+            put("push", pushJson())
+            if (phoneLat != null && phoneLon != null) { put("phone_lat", phoneLat); put("phone_lon", phoneLon) }
+            if (only != null) put("only", only)
+        }
+    }
+}

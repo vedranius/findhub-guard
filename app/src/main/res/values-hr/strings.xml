@@ -1,0 +1,139 @@
+<resources>
+    <string name="app_name">FindHub Guard</string>
+    <string name="login_step1">Prijavi se Google računom…</string>
+    <string name="login_step2">Korak 2/2: prijavi se ponovno (dohvat ključa za dekripciju)…</string>
+    <string name="login_exchanging">Razmjenjujem token…</string>
+    <string name="login_deriving">Izračunavam ključ…</string>
+    <string name="login_error">Greška: %1$s</string>
+
+    <string name="radius_fmt">Radijus nove zone: %1$d m</string>
+    <string name="interval_fmt">Provjera svakih: %1$d min</string>
+    <string name="saved">Spremljeno</string>
+    <string name="tracker_error">Ne mogu dohvatiti uređaje: %1$s</string>
+
+    <string name="search_hint">Traži lokaciju (adresa, mjesto)…</string>
+    <string name="search_btn">Traži</string>
+    <string name="search_none">Lokacija nije pronađena</string>
+
+    <string name="add_zone">Dodaj zonu (na centar karte)</string>
+    <string name="add_zone_title">Nova zona (radijus %1$d m)</string>
+    <string name="zones_header">Zone ovog trackera</string>
+    <string name="zone_label_hint">Naziv zone (npr. Dvorište)</string>
+    <string name="zone_safe">Safe (sigurna)</string>
+    <string name="zone_nogo">No-go (zabranjena)</string>
+    <string name="zone_default">Zona</string>
+    <string name="add">Dodaj</string>
+    <string name="cancel">Odustani</string>
+
+    <string name="check_now">Provjeri sad</string>
+    <string name="ring_btn">Zvoni</string>
+    <string name="navigate_btn">Navigiraj</string>
+    <string name="save_btn">Spremi</string>
+    <string name="settings_btn">Postavke</string>
+    <string name="log_btn">Log</string>
+    <string name="live_off">Live</string>
+    <string name="live_on">Live ✓</string>
+    <string name="lang_btn">🌐</string>
+    <string name="lang_title">Jezik / Language</string>
+
+    <string name="locating">Tražim lokaciju trackera…</string>
+    <string name="not_found">Trenutno nema svježe lokacije (mreža ga još nije vidjela)</string>
+    <string name="no_location_yet">Nema lokacije — pritisni Provjeri sad</string>
+    <string name="last_ping_fmt">Zadnji ping: %1$s • ±%2$d m\n%3$f, %4$f</string>
+    <string name="ringing">Šaljem zvonjavu…</string>
+    <string name="ring_stop">Zaustavljam zvuk…</string>
+    <string name="navigate_need_check">Prvo Provjeri sad da dobijem lokaciju</string>
+
+    <string name="type_label">Tip uređaja</string>
+    <string name="type_object">Objekt</string>
+    <string name="type_pet">Ljubimac</string>
+    <string name="species_hint">Vrsta (npr. pas, mačka) — opcionalno</string>
+    <string name="notify_enter">Obavijest pri ULASKU u zonu</string>
+    <string name="notify_exit">Obavijest pri IZLASKU iz zone</string>
+    <string name="sound_default">zadani</string>
+    <string name="sound_enter_fmt">Zvuk za ULAZAK: %1$s</string>
+    <string name="sound_exit_fmt">Zvuk za IZLAZAK: %1$s</string>
+    <string name="leash_enable">Alarm kad je dalje od X m od mene (leash)</string>
+    <string name="leash_distance_hint">Maks. udaljenost od telefona (m), npr. 100</string>
+
+    <string name="overview_header">Pregled trackera</string>
+    <string name="log_header">Log događaja</string>
+    <string name="timeline_btn">Timeline</string>
+    <string name="refresh">Osvježi</string>
+    <string name="period_today">Danas</string>
+    <string name="period_yesterday">Jučer</string>
+    <string name="period_day2">Prekjučer</string>
+    <string name="period_7d">Zadnjih 7 dana</string>
+    <string name="period_30d">Zadnjih 30 dana</string>
+    <string name="period_all">Sve</string>
+    <string name="timeline_empty">Nema zabilježenog kretanja za ovo razdoblje.</string>
+    <string name="timeline_start">Početak</string>
+    <string name="timeline_end">Kraj</string>
+    <string name="timeline_count">Točaka: %1$d</string>
+    <string name="monitoring_title">FindHub Guard — praćenje aktivno</string>
+    <string name="monitoring_text">Provjeravam geofence u pozadini</string>
+    <string name="monitoring_stop">Zaustavi</string>
+    <string name="alert_every_label">Učestalost ponovnog alarma dok je vani</string>
+    <string name="alert_every_hint">Ponovi alarm svakih N minuta (npr. 5)</string>
+    <string name="monitor_on">Čuvar ✓</string>
+    <string name="monitor_off">Čuvar</string>
+    <string name="crash_header">Log padova / grešaka</string>
+    <string name="copy_btn">Kopiraj</string>
+    <string name="clear_btn">Obriši</string>
+    <string name="copied">Kopirano u međuspremnik</string>
+    <string name="crash_empty">Nema zabilježenih padova.</string>
+    <string name="timeline_hint">dodir reda = prikaži na karti, dugi pritisak = kopiraj</string>
+    <string name="timeline_truncated">Prikazano %1$d najnovijih od %2$d provjera</string>
+    <string name="account_btn">👤</string>
+    <string name="account_title">Račun</string>
+    <string name="account_email_fmt">Račun: %1$s</string>
+    <string name="account_logged_in">Status: prijavljen</string>
+    <string name="account_logged_out">Status: nije prijavljen</string>
+    <string name="account_relogin">Prijavi se ponovno</string>
+    <string name="account_trackers_fmt">Trackera: %1$d</string>
+    <string name="account_battery_note">Napomena: Googleova Find My Device mreža ne otkriva razinu baterije taga, pa se baterija ovdje ne može prikazati.</string>
+    <string name="draw_hint">Dodiruj kartu za točke, pa pritisni \"Gotovo\" za spremanje područja. Dugi pritisak na gumb = odustani.</string>
+    <string name="draw_finish_fmt">Gotovo (%1$d)</string>
+    <string name="draw_need3">Dodaj barem 3 točke</string>
+    <string name="add_zone_title_poly">Spremi nacrtano područje</string>
+    <string name="distance_fmt"> • %1$s od tebe</string>
+    <string name="section_tracker">Tracker</string>
+    <string name="section_interval">Interval provjere</string>
+    <string name="app_subtitle">Čuvar tagova</string>
+    <string name="sec_notify">Obavijesti</string>
+    <string name="sec_alarm">Leash i ponovni alarmi</string>
+    <string name="ring_hint">Drži = stop</string>
+    <string name="snd_find">Zvuk</string>
+    <string name="snd_title">Pronađi zvukom</string>
+    <string name="snd_hint_v2">Polako se okreći i hodaj. Bandpass filter izolira pištanje trackera (2–4 kHz) pa pokazatelj reagira uglavnom na TVOJ tracker, a ne na ostale zvukove.</string>
+    <string name="snd_warmer">Toplije (bliže pištanju)</string>
+    <string name="snd_colder">Hladnije (dalje od pištanja)</string>
+    <string name="snd_listening">Slušam…</string>
+    <string name="snd_ring_again">Zvoni ponovno</string>
+    <string name="snd_stop">Stop i zatvori</string>
+    <string name="snd_no_mic">Za traženje zvukom potrebna je dozvola za mikrofon.</string>
+    <string name="snd_dir_note_v2">Google tagovi nemaju UWB čip, pa strelica smjera (kao Apple Precision Finding) nije moguća.  v2 koristi bandpass filter (2–4 kHz) koji detektira SAMO pištanje trackera — ostali zvukovi se odbacuju.  Također prikazuje GPS udaljenost do trackera.</string>
+    <string name="snd_finding">Zvonim i slušam…</string>
+    <string name="snd_dist_loading">Učitavam GPS udaljenost…</string>
+    <string name="snd_dist_no_phone">GPS udaljenost nedostupna (nema lokacije telefona)</string>
+    <string name="snd_dist_no_location">GPS udaljenost nedostupna (još nema lokacije trackera)</string>
+    <string name="snd_dist_fmt">Udaljenost do trackera: %1$s</string>
+    <string name="no_trackers">Nije odabran tracker.</string>
+
+    <!-- Help ekran -->
+    <string name="help_title">Pomoć</string>
+    <string name="help_check_now">Šalje zahtjev za lokaciju Googleovoj Find My Device mreži.  Drugi Android telefoni u blizini otkrivaju Bluetooth signal trackera i šalju njegovu poziciju Googleu.  To može potrajati nekoliko sekundi; rezultat ovisi o tome je li neki telefon nedavno vidio tracker.</string>
+    <string name="help_ring">Aktivira tracker da svira svoj ugrađeni zvuk.  Kratki pritisak = počni zvoniti, dugi pritisak = prestani.  Korisno za pronalaženje po zvuku kad si blizu.</string>
+    <string name="help_navigate">Otvara Google Maps s navigacijom do zadnje poznate GPS lokacije trackera.  Prvo pritisni Provjeri sad da dobiješ lokaciju.</string>
+    <string name="help_sound">Otvara ekran Traženja zvukom.  Tracker počne pištati i mikrofon telefona sluša.  v2 koristi bandpass filter (2–4 kHz) pa pokazatelj reagira uglavnom na pištanje trackera, a ne na druge zvukove.  Polako hodaj i okreći se — pokazatelj raste kako se približavaš.  Također prikazuje GPS udaljenost do trackera.</string>
+    <string name="help_live">Uključuje Live mod: automatski ponovno provjerava lokaciju trackera svakih 45 sekundi dok držiš app otvorenim.  Korisno za praćenje u stvarnom vremenu dok se krećeš.</string>
+    <string name="help_guard">Čuvar (praćenje u pozadini): pokreće foreground servis koji provjerava geofence i leash alarme na interval koji postaviš (minimalno 1 minuta).  Radi čak i kad je app u pozadini.  Trajna obavijest pokazuje da je praćenje aktivno.  Pritisni ponovno za zaustavljanje.</string>
+    <string name="help_zones">Definiraj geografske zone oko trackera.  Dva tipa:\n\n• Sigurna zona (zeleno): alarm kad tracker IZAĐE iz zone.\n• Zabranjena zona (crveno): alarm kad tracker UĐE u zonu.\n\nDva oblika: kružna (centar + radijus) ili poligon (prstom nacrtana).  Koristi klizač radijusa za veličinu, pa pritisni Dodaj zonu.  Dugi pritisak na gumb za crtanje poligona.</string>
+    <string name="help_interval">Postavlja koliko često Čuvar u pozadini provjerava lokaciju trackera (1–360 minuta).  Kraće = brže reagira, ali troši više baterije.  Zadano je 30 minuta.  Live mod koristi fiksni interval od 45 sekundi neovisno o ovom postavljanju.</string>
+    <string name="help_save">Sprema sve trenutne postavke zona i intervala za odabrani tracker i pokreće/ponovno pokreće servis Čuvara u pozadini.  Moraš pritisnuti Spremi nakon promjena!</string>
+    <string name="help_timeline">Prikazuje povijest kretanja trackera na karti za odabrano razdoblje (danas, jučer, 7 dana, 30 dana ili sve).  Dodirni točku za fokus; dugi pritisak za kopiranje koordinata.</string>
+    <string name="help_log">Pregled svih trackera (zadnji ping, zadnji ulaz/izlaz), kronološki log događaja i log padova/grešaka koji se može kopirati i dijeliti za otklanjanje problema.</string>
+    <string name="help_settings">Postavke po trackeru:\n• Tip uređaja (Objekt / Ljubimac) i vrsta\n• Prekidači obavijesti (ulaz / izlaz)\n• Prilagođeni zvukovi obavijesti za ulaz i izlaz\n• Leash: alarm kad je tracker dalje od X metara od tvog telefona\n• Učestalost ponovnog alarma: koliko često ponoviti alarm dok tracker ostaje vani</string>
+    <string name="help_limitations_title">Ograničenja</string>
+    <string name="help_limitations">• Google tagovi NEMAJU UWB čip — strelica smjera nije moguća.\n• Google ograničava osvježavanje lokacije (često samo svakih nekoliko sati).\n• Razina baterije nije izložena Googleovim API-jem.\n• App koristi neslužbene/reverzno inženjerizirane Google protokole koji mogu prestati raditi.\n• Bluetooth proximitet (BLE RSSI) nije moguć jer Google tagovi rotiraju svoje Bluetooth ID-ove iz privatnosti.</string>
+</resources>

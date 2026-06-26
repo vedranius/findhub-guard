@@ -1,0 +1,139 @@
+<resources>
+    <string name="app_name">FindHub Guard</string>
+    <string name="login_step1">Sign in with your Google account…</string>
+    <string name="login_step2">Step 2/2: sign in again (fetching the decryption key)…</string>
+    <string name="login_exchanging">Exchanging token…</string>
+    <string name="login_deriving">Deriving key…</string>
+    <string name="login_error">Error: %1$s</string>
+
+    <string name="radius_fmt">New zone radius: %1$d m</string>
+    <string name="interval_fmt">Check every: %1$d min</string>
+    <string name="saved">Saved</string>
+    <string name="tracker_error">Cannot fetch devices: %1$s</string>
+
+    <string name="search_hint">Search a location (address, place)…</string>
+    <string name="search_btn">Search</string>
+    <string name="search_none">Location not found</string>
+
+    <string name="add_zone">Add zone (at map center)</string>
+    <string name="add_zone_title">New zone (radius %1$d m)</string>
+    <string name="zones_header">Zones for this tracker</string>
+    <string name="zone_label_hint">Zone name (e.g. Backyard)</string>
+    <string name="zone_safe">Safe</string>
+    <string name="zone_nogo">No-go</string>
+    <string name="zone_default">Zone</string>
+    <string name="add">Add</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="check_now">Check now</string>
+    <string name="ring_btn">Ring</string>
+    <string name="navigate_btn">Navigate</string>
+    <string name="save_btn">Save</string>
+    <string name="settings_btn">Settings</string>
+    <string name="log_btn">Log</string>
+    <string name="live_off">Live</string>
+    <string name="live_on">Live ✓</string>
+    <string name="lang_btn">🌐</string>
+    <string name="lang_title">Language / Jezik</string>
+
+    <string name="locating">Locating tracker…</string>
+    <string name="not_found">No fresh location yet (network hasn\'t seen it)</string>
+    <string name="no_location_yet">No location — press Check now</string>
+    <string name="last_ping_fmt">Last ping: %1$s • ±%2$d m\n%3$f, %4$f</string>
+    <string name="ringing">Sending ring…</string>
+    <string name="ring_stop">Stopping sound…</string>
+    <string name="navigate_need_check">Press Check now first to get a location</string>
+
+    <string name="type_label">Device type</string>
+    <string name="type_object">Object</string>
+    <string name="type_pet">Pet</string>
+    <string name="species_hint">Species (e.g. dog, cat) — optional</string>
+    <string name="notify_enter">Notify on ENTERING a zone</string>
+    <string name="notify_exit">Notify on LEAVING a zone</string>
+    <string name="sound_default">default</string>
+    <string name="sound_enter_fmt">Sound for ENTER: %1$s</string>
+    <string name="sound_exit_fmt">Sound for EXIT: %1$s</string>
+    <string name="leash_enable">Alarm when farther than X m from me (leash)</string>
+    <string name="leash_distance_hint">Max distance from phone (m), e.g. 100</string>
+
+    <string name="overview_header">Trackers overview</string>
+    <string name="log_header">Event log</string>
+    <string name="timeline_btn">Timeline</string>
+    <string name="refresh">Refresh</string>
+    <string name="period_today">Today</string>
+    <string name="period_yesterday">Yesterday</string>
+    <string name="period_day2">2 days ago</string>
+    <string name="period_7d">Last 7 days</string>
+    <string name="period_30d">Last 30 days</string>
+    <string name="period_all">All</string>
+    <string name="timeline_empty">No recorded movement for this period.</string>
+    <string name="timeline_start">Start</string>
+    <string name="timeline_end">End</string>
+    <string name="timeline_count">Points: %1$d</string>
+    <string name="monitoring_title">FindHub Guard — tracking active</string>
+    <string name="monitoring_text">Checking geofences in the background</string>
+    <string name="monitoring_stop">Stop</string>
+    <string name="alert_every_label">Re-alert frequency while outside</string>
+    <string name="alert_every_hint">Re-alert every N minutes (e.g. 5)</string>
+    <string name="monitor_on">Guard ✓</string>
+    <string name="monitor_off">Guard</string>
+    <string name="crash_header">Crash / error log</string>
+    <string name="copy_btn">Copy</string>
+    <string name="clear_btn">Clear</string>
+    <string name="copied">Copied to clipboard</string>
+    <string name="crash_empty">No crashes logged.</string>
+    <string name="timeline_hint">tap a row = show on map, long-press = copy</string>
+    <string name="timeline_truncated">Showing newest %1$d of %2$d checks</string>
+    <string name="account_btn">👤</string>
+    <string name="account_title">Account</string>
+    <string name="account_email_fmt">Account: %1$s</string>
+    <string name="account_logged_in">Status: signed in</string>
+    <string name="account_logged_out">Status: not signed in</string>
+    <string name="account_relogin">Sign in again</string>
+    <string name="account_trackers_fmt">Trackers: %1$d</string>
+    <string name="account_battery_note">Note: Google\'s Find My Device network does not expose tag battery level, so battery cannot be shown here.</string>
+    <string name="draw_hint">Tap the map to add points, then tap \"Done\" to save the area. Long-press the button to cancel.</string>
+    <string name="draw_finish_fmt">Done (%1$d)</string>
+    <string name="draw_need3">Add at least 3 points</string>
+    <string name="add_zone_title_poly">Save drawn area</string>
+    <string name="distance_fmt"> • %1$s away</string>
+    <string name="section_tracker">Tracker</string>
+    <string name="section_interval">Check interval</string>
+    <string name="app_subtitle">Tag guardian</string>
+    <string name="sec_notify">Notifications</string>
+    <string name="sec_alarm">Leash &amp; re-alerts</string>
+    <string name="ring_hint">Hold = stop</string>
+    <string name="snd_find">Sound</string>
+    <string name="snd_title">Find by sound</string>
+    <string name="snd_hint_v2">Turn slowly and walk around. The bandpass filter isolates the tracker\'s beep (2–4 kHz) so the meter responds mainly to YOUR tracker, not ambient noise.</string>
+    <string name="snd_warmer">Warmer (closer to beep)</string>
+    <string name="snd_colder">Colder (farther from beep)</string>
+    <string name="snd_listening">Listening…</string>
+    <string name="snd_ring_again">Ring again</string>
+    <string name="snd_stop">Stop &amp; close</string>
+    <string name="snd_no_mic">Microphone permission is needed to find by sound.</string>
+    <string name="snd_dir_note_v2">Google tags have no UWB chip, so a direction arrow (like Apple Precision Finding) is not possible.  This v2 uses a bandpass filter (2–4 kHz) to detect ONLY the tracker\'s beep — other sounds are rejected.  Also shows GPS distance to the tracker.</string>
+    <string name="snd_finding">Ringing and listening…</string>
+    <string name="snd_dist_loading">Loading GPS distance…</string>
+    <string name="snd_dist_no_phone">GPS distance unavailable (no phone location)</string>
+    <string name="snd_dist_no_location">GPS distance unavailable (no tracker location yet)</string>
+    <string name="snd_dist_fmt">Distance to tracker: %1$s</string>
+    <string name="no_trackers">No tracker selected.</string>
+
+    <!-- Help screen -->
+    <string name="help_title">Help</string>
+    <string name="help_check_now">Sends a location request to Google\'s Find My Device network.  Other Android phones nearby detect the tracker\'s Bluetooth signal and report its position to Google.  This can take a few seconds; the result depends on whether any phone has seen the tracker recently.</string>
+    <string name="help_ring">Makes the tracker play its built-in beep sound.  Short press = start ringing, long press = stop.  Useful for finding it by ear when you\'re close.</string>
+    <string name="help_navigate">Opens Google Maps with driving/walking directions to the tracker\'s last known GPS location.  You need to press Check now first to get a location.</string>
+    <string name="help_sound">Opens the Sound Finder screen.  The tracker starts beeping and the phone microphone listens.  v2 uses a bandpass filter (2–4 kHz) so the meter responds primarily to the tracker\'s beep, not to other sounds.  Walk slowly and turn — the meter rises as you get closer.  Also shows GPS distance to the tracker.</string>
+    <string name="help_live">Turns on Live mode: automatically re-checks the tracker location every 45 seconds while you keep the app open.  Good for real-time tracking while moving.</string>
+    <string name="help_guard">Guard (background monitoring): runs a foreground service that checks geofences and leash alarms at the interval you set (minimum 1 minute).  Works even when the app is in the background.  A persistent notification shows that monitoring is active.  Tap again to stop.</string>
+    <string name="help_zones">Define geographic zones around the tracker.  Two types:\n\n• Safe zone (green): alerts you when the tracker LEAVES the zone.\n• No-go zone (red): alerts you when the tracker ENTERS the zone.\n\nTwo shapes: circular (center + radius) or polygon (finger-drawn).  Use the radius slider to set the size, then tap Add zone.  Long-press the button to draw a custom polygon shape.</string>
+    <string name="help_interval">Sets how often the background Guard checks the tracker location (1–360 minutes).  Shorter = more responsive but uses more battery.  Default is 30 minutes.  The Live mode uses a fixed 45-second interval regardless of this setting.</string>
+    <string name="help_save">Saves all current zone and interval settings for the selected tracker and starts/restarts the background Guard service.  You must tap Save after making changes!</string>
+    <string name="help_timeline">Shows the tracker\'s movement history on a map for a chosen period (today, yesterday, 7 days, 30 days, or all time).  Tap a point to focus on it; long-press to copy coordinates.</string>
+    <string name="help_log">Overview of all trackers (last ping, last enter/exit events), a chronological event log, and a crash/error log you can copy and share for debugging.</string>
+    <string name="help_settings">Per-tracker settings:\n• Device type (Object / Pet) and species\n• Notification toggles (enter / exit)\n• Custom notification sounds for enter and exit events\n• Leash: alert when the tracker is farther than X meters from your phone\n• Re-alert frequency: how often to repeat an alarm while the tracker stays outside the zone</string>
+    <string name="help_limitations_title">Limitations</string>
+    <string name="help_limitations">• Google tags have NO UWB chip — a direction arrow is not possible.\n• Google rate-limits location refresh (often only every few hours).\n• Battery level is not exposed by Google\'s API.\n• The app uses unofficial/reverse-engineered Google protocols that may break.\n• Bluetooth proximity (BLE RSSI) is not possible because Google tags rotate their Bluetooth IDs for privacy.</string>
+</resources>

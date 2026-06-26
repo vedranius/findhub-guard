@@ -1,0 +1,80 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'com.chaquo.python'
+}
+
+android {
+    namespace 'com.findhubguard'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.findhubguard'
+        minSdk 24
+        targetSdk 34
+        versionCode 15
+        versionName '1.4.2-Mimo'
+
+        // Keep the build to common ABIs. Each native pip wheel must exist for
+        // each ABI, so fewer ABIs = faster, more reliable builds.
+        ndk { abiFilters 'arm64-v8a', 'x86_64' }
+
+        python {
+            version '3.11'
+            buildPython "python3"
+            pip {
+                // NOTE: if the CI build fails on a native package version, pin it
+                // to a version present at https://chaquo.com/pypi-13.1/ .
+                install 'gpsoauth'
+                install 'requests'
+                install 'beautifulsoup4'
+                install 'pyscrypt'
+                install 'ecdsa'
+                install 'pytz'
+                install 'protobuf'
+                install 'cryptography'
+                install 'pycryptodomex'
+                install 'httpx'
+                install 'h2'
+                install 'aiohttp'
+                install 'http-ece'
+                install 'selenium'   // imported by GFMT at load time; never run on device
+            }
+        }
+    }
+
+    signingConfigs {
+        stable {
+            storeFile file("findhubguard.keystore")
+            storePassword "findhub"
+            keyAlias "findhubguard"
+            keyPassword "findhub"
+        }
+    }
+
+    buildFeatures { viewBinding true; buildConfig true }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = '17' }
+
+    buildTypes {
+        debug { signingConfig signingConfigs.stable }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.stable
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.13.1'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.work:work-runtime-ktx:2.9.1'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.8.3'
+    implementation 'org.osmdroid:osmdroid-android:6.1.18'
+}

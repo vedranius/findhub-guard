@@ -1,0 +1,2 @@
+# Postavi putanju do Android SDK-a ako buildaš lokalno (CI ovo ne treba):
+# sdk.dir=/home/korisnik/Android/Sdk

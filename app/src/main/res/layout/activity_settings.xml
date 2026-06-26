@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="?android:attr/colorBackground">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:layout_width="match_parent" android:layout_height="?attr/actionBarSize"
+        android:background="?attr/colorPrimary" app:title="@string/settings_btn"
+        app:titleTextColor="@color/white"
+        app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"/>
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="16dp">
+
+            <TextView android:id="@+id/title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall" android:paddingBottom="8dp"/>
+
+            <com.google.android.material.card.MaterialCardView style="@style/FHG.Card"
+                android:layout_width="match_parent" android:layout_height="wrap_content">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                    <TextView style="@style/FHG.SectionTitle" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:text="@string/type_label"/>
+                    <RadioGroup android:id="@+id/type" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                        <RadioButton android:id="@+id/typeObject" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/type_object"/>
+                        <RadioButton android:id="@+id/typePet" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/type_pet" android:layout_marginStart="16dp"/>
+                    </RadioGroup>
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" android:hint="@string/species_hint">
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/species"
+                            android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1"/>
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView style="@style/FHG.Card"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                    <TextView style="@style/FHG.SectionTitle" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:text="@string/sec_notify"/>
+                    <Switch android:id="@+id/notifyEnter" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/notify_enter" android:minHeight="48dp"/>
+                    <Switch android:id="@+id/notifyExit" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/notify_exit" android:minHeight="48dp"/>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/soundEnter"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"/>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/soundExit"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView style="@style/FHG.Card"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                    <TextView style="@style/FHG.SectionTitle" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:text="@string/sec_alarm"/>
+                    <Switch android:id="@+id/leashEnabled" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/leash_enable" android:minHeight="48dp"/>
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp" android:hint="@string/leash_distance_hint">
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/leashMax"
+                            android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number"/>
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp" android:hint="@string/alert_every_hint">
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/alertEvery"
+                            android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number"/>
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton android:id="@+id/save"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" android:text="@string/save_btn"
+                app:icon="@drawable/ic_save" app:iconGravity="textStart"/>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

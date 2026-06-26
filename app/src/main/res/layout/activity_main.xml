@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="?attr/colorPrimary">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:layout_width="match_parent" android:layout_height="?attr/actionBarSize"
+        android:background="?attr/colorPrimary"
+        app:title="@string/app_name"
+        app:titleTextColor="@color/white"
+        app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="end" android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/help"
+                style="@style/Widget.Material3.Button.IconButton"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                app:icon="@drawable/ic_help" app:iconTint="@color/white"
+                android:contentDescription="@string/help_title"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/lang"
+                style="@style/Widget.Material3.Button.IconButton"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                app:icon="@drawable/ic_language" app:iconTint="@color/white"
+                android:contentDescription="@string/lang_title"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/account"
+                style="@style/Widget.Material3.Button.IconButton"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                app:icon="@drawable/ic_account" app:iconTint="@color/white"
+                android:contentDescription="@string/account_title"/>
+        </LinearLayout>
+    </com.google.android.material.appbar.MaterialToolbar>
+
+    <!-- Search row -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:background="?attr/colorPrimary"
+        android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingBottom="10dp">
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+            app:boxBackgroundColor="@color/white"
+            app:startIconDrawable="@drawable/ic_search"
+            android:hint="@string/search_hint">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/search"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="text" android:imeOptions="actionSearch" android:maxLines="1"/>
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnSearch"
+            style="@style/Widget.Material3.Button.IconButton.Filled"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            app:icon="@drawable/ic_search" app:iconTint="@color/white"
+            android:contentDescription="@string/search_btn"/>
+    </LinearLayout>
+
+    <!-- Map -->
+    <org.osmdroid.views.MapView android:id="@+id/map"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="3"/>
+
+    <!-- Control sheet -->
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="4"
+        android:layout_marginTop="-22dp"
+        app:cardElevation="8dp"
+        app:strokeWidth="0dp"
+        app:cardBackgroundColor="?android:attr/colorBackground"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.FHG.Sheet">
+
+        <ScrollView android:layout_width="match_parent" android:layout_height="match_parent"
+            android:clipToPadding="false" android:paddingBottom="16dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="16dp">
+
+                <View android:layout_width="36dp" android:layout_height="4dp"
+                    android:layout_gravity="center_horizontal" android:layout_marginBottom="12dp"
+                    android:background="?attr/colorOutline" android:alpha="0.4"/>
+
+                <!-- Tracker card -->
+                <com.google.android.material.card.MaterialCardView style="@style/FHG.Card"
+                    android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="vertical">
+                        <TextView style="@style/FHG.SectionTitle" android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" android:text="@string/section_tracker"/>
+                        <Spinner android:id="@+id/spinner" android:layout_width="match_parent"
+                            android:layout_height="wrap_content"/>
+                        <TextView android:id="@+id/info" android:layout_width="match_parent"
+                            android:layout_height="wrap_content" android:paddingTop="8dp"
+                            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                            android:text="@string/no_location_yet"/>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Primary action -->
+                <com.google.android.material.button.MaterialButton android:id="@+id/checkNow"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:paddingTop="12dp" android:paddingBottom="12dp"
+                    android:text="@string/check_now"
+                    app:icon="@drawable/ic_locate" app:iconGravity="textStart"/>
+
+                <!-- Secondary actions: compact icon-over-label buttons -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:layout_marginTop="8dp">
+                    <com.google.android.material.button.MaterialButton android:id="@+id/ring"
+                        style="@style/FHG.Action"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp" android:text="@string/ring_btn"
+                        android:tooltipText="@string/ring_hint" app:icon="@drawable/ic_ring"/>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/navigate"
+                        style="@style/FHG.Action"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp" android:text="@string/navigate_btn"
+                        app:icon="@drawable/ic_navigate"/>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/soundFind"
+                        style="@style/FHG.Action"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:text="@string/snd_find" app:icon="@drawable/ic_sound"/>
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:layout_marginTop="8dp">
+                    <com.google.android.material.button.MaterialButton android:id="@+id/live"
+                        style="@style/FHG.Action"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp" android:text="@string/live_off"
+                        app:icon="@drawable/ic_live"/>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/monitor"
+                        style="@style/FHG.Action"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:text="@string/monitor_off" app:icon="@drawable/ic_shield"/>
+                </LinearLayout>
+
+                <!-- Zones card -->
+                <com.google.android.material.card.MaterialCardView style="@style/FHG.Card"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="vertical">
+                        <TextView style="@style/FHG.SectionTitle" android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" android:text="@string/zones_header"/>
+                        <TextView android:id="@+id/radiusLabel" android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"/>
+                        <SeekBar android:id="@+id/radius" android:layout_width="match_parent"
+                            android:layout_height="wrap_content"/>
+                        <com.google.android.material.button.MaterialButton android:id="@+id/addZone"
+                            android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp" android:text="@string/add_zone"
+                            app:icon="@drawable/ic_addzone" app:iconGravity="textStart"/>
+                        <LinearLayout android:id="@+id/zoneList" android:layout_width="match_parent"
+                            android:layout_height="wrap_content" android:orientation="vertical"
+                            android:paddingTop="6dp"/>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Interval card -->
+                <com.google.android.material.card.MaterialCardView style="@style/FHG.Card"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="vertical">
+                        <TextView style="@style/FHG.SectionTitle" android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" android:text="@string/section_interval"/>
+                        <TextView android:id="@+id/intervalLabel" android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"/>
+                        <SeekBar android:id="@+id/interval" android:layout_width="match_parent"
+                            android:layout_height="wrap_content"/>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.button.MaterialButton android:id="@+id/save"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp" android:paddingTop="12dp" android:paddingBottom="12dp"
+                    android:text="@string/save_btn" app:icon="@drawable/ic_save" app:iconGravity="textStart"/>
+
+                <!-- Secondary navigation -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:layout_marginTop="6dp">
+                    <com.google.android.material.button.MaterialButton android:id="@+id/timeline"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:text="@string/timeline_btn" app:icon="@drawable/ic_timeline" app:iconGravity="textStart"/>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/log"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:text="@string/log_btn" app:icon="@drawable/ic_log" app:iconGravity="textStart"/>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/settings"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:text="@string/settings_btn" app:icon="@drawable/ic_settings" app:iconGravity="textStart"/>
+                </LinearLayout>
+
+                <TextView android:id="@+id/version" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:gravity="center"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                    android:textColor="?attr/colorOutline" android:paddingTop="8dp"/>
+            </LinearLayout>
+        </ScrollView>
+    </com.google.android.material.card.MaterialCardView>
+</LinearLayout>
