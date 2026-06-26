@@ -25,10 +25,8 @@ import java.io.FileOutputStream
 import java.io.ObjectInputStream
 import java.io.ObjectOutputStream
 import kotlin.math.abs
-import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
@@ -93,8 +91,11 @@ class SoundFinderActivity : AppCompatActivity() {
     // ---- bandpass filter design (2nd order Butterworth BPF) ----
     private fun initBandpass(fc: Double, bw: Double, fs: Double) {
         val w0 = 2.0 * Math.PI * fc / fs
-        val alpha = sin(w0) * sinh(Math.log(2.0) / 2.0 * bw / fc * w0 / sin(w0))
-        val cosW = cos(w0)
+        val cosW = Math.cos(w0)
+        // sinh(x) = (e^x - e^-x) / 2
+        val ln2over2 = Math.log(2.0) / 2.0
+        val arg = ln2over2 * bw / fc * w0 / Math.sin(w0)
+        val alpha = Math.sin(w0) * (Math.exp(arg) - Math.exp(-arg)) / 2.0
         val a0 = 1.0 + alpha
         bpB0 = alpha / a0; bpB1 = 0.0; bpB2 = -alpha / a0
         bpA1 = -2.0 * cosW / a0; bpA2 = (1.0 - alpha) / a0
