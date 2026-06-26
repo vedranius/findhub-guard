@@ -26,13 +26,13 @@
     <string name="cancel">Cancel</string>
 
     <string name="check_now">Check now</string>
-    <string name="ring_btn">Ring (hold=stop)</string>
+    <string name="ring_btn">Ring</string>
     <string name="navigate_btn">Navigate</string>
     <string name="save_btn">Save</string>
     <string name="settings_btn">Settings</string>
     <string name="log_btn">Log</string>
-    <string name="live_off">Live: off</string>
-    <string name="live_on">Live: ON (45s)</string>
+    <string name="live_off">Live</string>
+    <string name="live_on">Live ✓</string>
     <string name="lang_btn">🌐</string>
     <string name="lang_title">Language / Jezik</string>
 
@@ -75,8 +75,8 @@
     <string name="monitoring_stop">Stop</string>
     <string name="alert_every_label">Re-alert frequency while outside</string>
     <string name="alert_every_hint">Re-alert every N minutes (e.g. 5)</string>
-    <string name="monitor_on">Monitoring: ON</string>
-    <string name="monitor_off">Monitoring: OFF</string>
+    <string name="monitor_on">Guard ✓</string>
+    <string name="monitor_off">Guard</string>
     <string name="crash_header">Crash / error log</string>
     <string name="copy_btn">Copy</string>
     <string name="clear_btn">Clear</string>
@@ -102,4 +102,17 @@
     <string name="app_subtitle">Tag guardian</string>
     <string name="sec_notify">Notifications</string>
     <string name="sec_alarm">Leash &amp; re-alerts</string>
+    <string name="ring_hint">Hold = stop</string>
+    <string name="snd_find">Sound</string>
+    <string name="snd_title">Find by sound</string>
+    <string name="snd_hint">Turn slowly and walk around — the meter rises as you get closer to the beep.</string>
+    <string name="snd_warmer">🔥 Warmer (closer)</string>
+    <string name="snd_colder">❄️ Colder (farther)</string>
+    <string name="snd_listening">Listening…</string>
+    <string name="snd_ring_again">Ring again</string>
+    <string name="snd_stop">Stop &amp; close</string>
+    <string name="snd_no_mic">Microphone permission is needed to find by sound.</string>
+    <string name="snd_dir_note">A direction arrow isn’t possible (Google tags have no UWB chip). This guides you by how loud the beep is.</string>
+    <string name="snd_finding">Ringing and listening…</string>
+    <string name="no_trackers">No tracker selected.</string>
 </resources>

@@ -87,34 +87,42 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Primary actions -->
+                <!-- Primary action -->
+                <com.google.android.material.button.MaterialButton android:id="@+id/checkNow"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:paddingTop="12dp" android:paddingBottom="12dp"
+                    android:text="@string/check_now"
+                    app:icon="@drawable/ic_locate" app:iconGravity="textStart"/>
+
+                <!-- Secondary actions: compact icon-over-label buttons -->
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="horizontal" android:layout_marginTop="12dp">
-                    <com.google.android.material.button.MaterialButton android:id="@+id/checkNow"
-                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-                        android:layout_marginEnd="6dp" android:text="@string/check_now"
-                        app:icon="@drawable/ic_locate" app:iconGravity="textStart"/>
+                    android:orientation="horizontal" android:layout_marginTop="8dp">
                     <com.google.android.material.button.MaterialButton android:id="@+id/ring"
-                        style="@style/Widget.Material3.Button.TonalButton"
+                        style="@style/FHG.Action"
                         android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-                        android:text="@string/ring_btn" app:icon="@drawable/ic_ring" app:iconGravity="textStart"/>
+                        android:layout_marginEnd="6dp" android:text="@string/ring_btn"
+                        android:tooltipText="@string/ring_hint" app:icon="@drawable/ic_ring"/>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/navigate"
+                        style="@style/FHG.Action"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp" android:text="@string/navigate_btn"
+                        app:icon="@drawable/ic_navigate"/>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/soundFind"
+                        style="@style/FHG.Action"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:text="@string/snd_find" app:icon="@drawable/ic_sound"/>
                 </LinearLayout>
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:orientation="horizontal" android:layout_marginTop="8dp">
-                    <com.google.android.material.button.MaterialButton android:id="@+id/navigate"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-                        android:layout_marginEnd="6dp" android:text="@string/navigate_btn"
-                        app:icon="@drawable/ic_navigate" app:iconGravity="textStart"/>
                     <com.google.android.material.button.MaterialButton android:id="@+id/live"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        style="@style/FHG.Action"
                         android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp" android:text="@string/live_off"
-                        app:icon="@drawable/ic_live" app:iconGravity="textStart"/>
+                        app:icon="@drawable/ic_live"/>
                     <com.google.android.material.button.MaterialButton android:id="@+id/monitor"
-                        style="@style/Widget.Material3.Button.TonalButton"
+                        style="@style/FHG.Action"
                         android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-                        android:text="@string/monitor_off" app:icon="@drawable/ic_shield" app:iconGravity="textStart"/>
+                        android:text="@string/monitor_off" app:icon="@drawable/ic_shield"/>
                 </LinearLayout>
 
                 <!-- Zones card -->

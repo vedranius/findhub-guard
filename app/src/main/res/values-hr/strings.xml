@@ -26,13 +26,13 @@
     <string name="cancel">Odustani</string>
 
     <string name="check_now">Provjeri sad</string>
-    <string name="ring_btn">Zvoni (drži=stop)</string>
+    <string name="ring_btn">Zvoni</string>
     <string name="navigate_btn">Navigiraj</string>
     <string name="save_btn">Spremi</string>
     <string name="settings_btn">Postavke</string>
     <string name="log_btn">Log</string>
-    <string name="live_off">Live: isključeno</string>
-    <string name="live_on">Live: UKLJUČENO (45s)</string>
+    <string name="live_off">Live</string>
+    <string name="live_on">Live ✓</string>
     <string name="lang_btn">🌐</string>
     <string name="lang_title">Jezik / Language</string>
 
@@ -75,8 +75,8 @@
     <string name="monitoring_stop">Zaustavi</string>
     <string name="alert_every_label">Učestalost ponovnog alarma dok je vani</string>
     <string name="alert_every_hint">Ponovi alarm svakih N minuta (npr. 5)</string>
-    <string name="monitor_on">Praćenje: UKLJUČENO</string>
-    <string name="monitor_off">Praćenje: ISKLJUČENO</string>
+    <string name="monitor_on">Čuvar ✓</string>
+    <string name="monitor_off">Čuvar</string>
     <string name="crash_header">Log padova / grešaka</string>
     <string name="copy_btn">Kopiraj</string>
     <string name="clear_btn">Obriši</string>
@@ -102,4 +102,17 @@
     <string name="app_subtitle">Čuvar tagova</string>
     <string name="sec_notify">Obavijesti</string>
     <string name="sec_alarm">Leash i ponovni alarmi</string>
+    <string name="ring_hint">Drži = stop</string>
+    <string name="snd_find">Zvuk</string>
+    <string name="snd_title">Pronađi zvukom</string>
+    <string name="snd_hint">Polako se okreći i hodaj — pokazatelj raste kako se približavaš zvuku.</string>
+    <string name="snd_warmer">🔥 Toplije (bliže)</string>
+    <string name="snd_colder">❄️ Hladnije (dalje)</string>
+    <string name="snd_listening">Slušam…</string>
+    <string name="snd_ring_again">Zvoni ponovno</string>
+    <string name="snd_stop">Stop i zatvori</string>
+    <string name="snd_no_mic">Za traženje zvukom potrebna je dozvola za mikrofon.</string>
+    <string name="snd_dir_note">Strelica smjera nije moguća (Google tagovi nemaju UWB čip). Ovo te vodi po jačini zvuka pištanja.</string>
+    <string name="snd_finding">Zvonim i slušam…</string>
+    <string name="no_trackers">Nije odabran tracker.</string>
 </resources>

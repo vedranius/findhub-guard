@@ -126,6 +126,11 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.ring).setOnClickListener { ring(true) }
         findViewById<Button>(R.id.ring).setOnLongClickListener { ring(false); true }
         findViewById<Button>(R.id.navigate).setOnClickListener { navigate() }
+        findViewById<Button>(R.id.soundFind).setOnClickListener {
+            val n = selectedTracker()
+            if (n == null) { Toast.makeText(this, getString(R.string.no_trackers), Toast.LENGTH_SHORT).show() }
+            else startActivity(Intent(this, SoundFinderActivity::class.java).putExtra("name", n))
+        }
         findViewById<Button>(R.id.save).setOnClickListener { save() }
         findViewById<Button>(R.id.settings).setOnClickListener { openSettings() }
         findViewById<Button>(R.id.log).setOnClickListener {

@@ -46,4 +46,16 @@
         <item name="android:letterSpacing">0.06</item>
         <item name="android:paddingBottom">6dp</item>
     </style>
+    <style name="FHG.Action" parent="Widget.Material3.Button.TonalButton">
+        <item name="iconGravity">top</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconSize">22dp</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:insetTop">2dp</item>
+        <item name="android:insetBottom">2dp</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+    </style>
 </resources>
