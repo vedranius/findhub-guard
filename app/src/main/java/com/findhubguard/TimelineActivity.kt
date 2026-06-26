@@ -91,7 +91,10 @@ class TimelineActivity : AppCompatActivity() {
                 trackerNames = (0 until arr.length()).map { arr.getJSONObject(it).getString("name") }
                 trackerSpinner.adapter = ArrayAdapter(this@TimelineActivity,
                     android.R.layout.simple_spinner_dropdown_item, trackerNames)
-                trackerSpinner.onItemSelectedListener = redraw
+                trackerSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                    override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) = draw()
+                    override fun onNothingSelected(p: AdapterView<*>?) {}
+                }
                 if (preset != null && trackerNames.contains(preset))
                     trackerSpinner.setSelection(trackerNames.indexOf(preset))
                 draw()
