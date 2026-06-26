@@ -8,6 +8,7 @@ import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
@@ -236,7 +237,7 @@ class TrackerSettingsActivity : AppCompatActivity() {
 
         override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int): VH {
             val iv = ImageView(parent.context).apply {
-                layoutParams = ViewGroup.LayoutParams(120, 120)
+                layoutParams = android.view.ViewGroup.LayoutParams(120, 120)
                 val dp16 = (16 * parent.context.resources.displayMetrics.density).toInt()
                 setPadding(dp16, dp16, dp16, dp16)
                 scaleType = ImageView.ScaleType.FIT_CENTER
