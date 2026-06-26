@@ -92,7 +92,7 @@
     <string name="account_relogin">Prijavi se ponovno</string>
     <string name="account_trackers_fmt">Trackera: %1$d</string>
     <string name="account_battery_note">Napomena: Googleova Find My Device mreža ne otkriva razinu baterije taga, pa se baterija ovdje ne može prikazati.</string>
-    <string name="draw_hint">Dodiruj kartu za točke, pa pritisni "Gotovo" za spremanje područja. Dugi pritisak na gumb = odustani.</string>
+    <string name="draw_hint">Dodiruj kartu za točke, pa pritisni \"Gotovo\" za spremanje područja. Dugi pritisak na gumb = odustani.</string>
     <string name="draw_finish_fmt">Gotovo (%1$d)</string>
     <string name="draw_need3">Dodaj barem 3 točke</string>
     <string name="add_zone_title_poly">Spremi nacrtano područje</string>
