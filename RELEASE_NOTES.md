@@ -1,3 +1,39 @@
+# FindHub Guard v1.4.5-Mimo
+
+## Fixed: Icon Picker Grid
+- Icon cells are now 72dp (were 120 raw pixels — invisible on high-density screens)
+- Reduced padding from 16dp to 8dp so icons fill the cell
+- Changed grid from 4 columns to 3 columns for better visibility
+
+## Fixed: Custom Icon Crop Crash
+- Crop result now reads from the temp file (not `result.data.data` which was null)
+- Added null-safety to `cropToSquare` — handles zero-size bitmaps gracefully
+- Temp file is deleted after successful crop
+
+## Fixed: Sound Finder Detection (3 root causes)
+- **Cross-correlation now compares matching signals**: `corrWindow` stores bandpass-filtered audio (was storing pre-filter AGC signal, making template comparison fail)
+- **Two-pass cross-correlation**: coarse scan (n/16 step) finds approximate region, then fine scan (step=1) refines to sample-accurate alignment — dramatically improves detection reliability
+- **Energy normalization fixed**: `energyFactor` now normalizes to `rollingMax` (was using hardcoded `envelope/100` which always saturated at 1.0)
+
+## New: Timeline Custom Date Range
+- Added "Custom range…" option to the timeline period spinner
+- Shows start date picker, then end date picker (DatePickerDialog)
+- Custom range persists until changed
+
+## Improved: Timeline Pagination
+- Replaced hardcoded 200-entry cap with paginated rendering (100 per page)
+- "Load more…" button loads the next page of entries
+- No data is hidden — all entries are accessible
+
+## Improved: Log History Limit
+- Increased event log from 200 to 5000 entries
+
+## New: API Reference
+- Added `API_REFERENCE.md` with complete Google Find Hub API documentation
+- Covers official FMDN spec, reverse-engineered Nova/Spot APIs, data capabilities, and limitations
+
+---
+
 # FindHub Guard v1.4.4-Mimo
 
 ## New: Tracker Icons

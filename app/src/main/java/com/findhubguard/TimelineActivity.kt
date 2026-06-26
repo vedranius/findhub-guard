@@ -44,6 +44,13 @@ class TimelineActivity : AppCompatActivity() {
     private var line: Polyline? = null
     private val markers = mutableListOf<Marker>()
     private var highlight: Marker? = null
+    private var customStart: Long = 0L
+    private var customEnd: Long = System.currentTimeMillis() / 1000
+    private var customRangeActive = false
+    private var allArr: org.json.JSONArray? = null
+    private var allPts: List<GeoPoint>? = null
+    private var pageOffset = 0
+    private val PAGE_SIZE = 100
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,16 +66,22 @@ class TimelineActivity : AppCompatActivity() {
         val periods = listOf(
             getString(R.string.period_today), getString(R.string.period_yesterday),
             getString(R.string.period_day2), getString(R.string.period_7d),
-            getString(R.string.period_30d), getString(R.string.period_all))
+            getString(R.string.period_30d), getString(R.string.period_all),
+            getString(R.string.period_custom))
         periodSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, periods)
 
         findViewById<Button>(R.id.refresh).setOnClickListener { draw() }
 
-        val redraw = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) = draw()
+        periodSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                if (pos == periods.size - 1 && !customRangeActive) {
+                    showDateRangePicker()
+                } else {
+                    draw()
+                }
+            }
             override fun onNothingSelected(p: AdapterView<*>?) {}
         }
-        periodSpinner.onItemSelectedListener = redraw
 
         val preset = intent.getStringExtra("name")
         scope.launch {
@@ -94,13 +107,35 @@ class TimelineActivity : AppCompatActivity() {
         val startToday = cal.timeInMillis / 1000
         val day = 86400L
         return when (periodSpinner.selectedItemPosition) {
-            0 -> Pair(startToday, now)                       // today
-            1 -> Pair(startToday - day, startToday)          // yesterday
-            2 -> Pair(startToday - 2 * day, startToday - day)// day before
-            3 -> Pair(now - 7 * day, now)                    // last 7 days
-            4 -> Pair(now - 30 * day, now)                   // last 30 days
-            else -> Pair(0L, now)                            // all
+            0 -> Pair(startToday, now)
+            1 -> Pair(startToday - day, startToday)
+            2 -> Pair(startToday - 2 * day, startToday - day)
+            3 -> Pair(now - 7 * day, now)
+            4 -> Pair(now - 30 * day, now)
+            5 -> Pair(0L, now)
+            6 -> if (customRangeActive) Pair(customStart, customEnd) else Pair(now - 7 * day, now)
+            else -> Pair(0L, now)
         }
+    }
+
+    private fun showDateRangePicker() {
+        val cal = Calendar.getInstance()
+        val startCal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -7) }
+
+        val endDateSet = android.app.DatePickerDialog.OnDateSetListener { _, y, m, d ->
+            cal.set(y, m, d, 23, 59, 59)
+            customEnd = cal.timeInMillis / 1000
+            customRangeActive = true
+            draw()
+        }
+        val startDateSet = android.app.DatePickerDialog.OnDateSetListener { _, y, m, d ->
+            cal.set(y, m, d, 0, 0, 0)
+            customStart = cal.timeInMillis / 1000
+            android.app.DatePickerDialog(this, endDateSet,
+                cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
+        }
+        android.app.DatePickerDialog(this, startDateSet,
+            startCal.get(Calendar.YEAR), startCal.get(Calendar.MONTH), startCal.get(Calendar.DAY_OF_MONTH)).show()
     }
 
     private fun draw() {
@@ -149,22 +184,30 @@ class TimelineActivity : AppCompatActivity() {
     }
 
     /** List of every check (newest first): time + exact location, tap = show on
-     *  map, long-press = copy the coordinates. */
+     *  map, long-press = copy the coordinates. Paginated. */
     private fun buildPointsList(arr: org.json.JSONArray, pts: List<GeoPoint>) {
+        allArr = arr
+        allPts = pts
+        pageOffset = 0
+        renderPage()
+    }
+
+    private fun renderPage() {
+        val arr = allArr ?: return
         val container = findViewById<LinearLayout>(R.id.points)
         container.removeAllViews()
-        val cap = 200
         val total = arr.length()
-        if (total > cap) {
+        val start = maxOf(0, total - pageOffset - PAGE_SIZE)
+        val end = total - pageOffset
+        if (start > 0) {
             val note = TextView(this)
-            note.text = getString(R.string.timeline_truncated, cap, total)
+            note.text = getString(R.string.timeline_truncated, start, total)
             note.setPadding(8, 8, 8, 8)
             container.addView(note)
         }
-        // newest first
-        var i = total - 1
+        var i = end - 1
         var shown = 0
-        while (i >= 0 && shown < cap) {
+        while (i >= start && shown < PAGE_SIZE) {
             val o = arr.getJSONObject(i)
             val lat = o.getDouble("lat"); val lon = o.getDouble("lon"); val ts = o.getLong("ts")
             val p = GeoPoint(lat, lon)
@@ -186,6 +229,12 @@ class TimelineActivity : AppCompatActivity() {
             }
             container.addView(row)
             i--; shown++
+        }
+        if (start > 0) {
+            val btn = Button(this)
+            btn.text = getString(R.string.load_more)
+            btn.setOnClickListener { pageOffset += PAGE_SIZE; renderPage() }
+            container.addView(btn)
         }
     }
 

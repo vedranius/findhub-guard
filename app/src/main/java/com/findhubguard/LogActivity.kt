@@ -35,7 +35,7 @@ class LogActivity : AppCompatActivity() {
         scope.launch {
             val ov = withContext(Dispatchers.IO) { JSONObject(App.py().callAttr("overview", db).toString()) }
             overview.text = buildOverview(ov)
-            val hi = withContext(Dispatchers.IO) { JSONObject(App.py().callAttr("history_all", db, 200).toString()) }
+            val hi = withContext(Dispatchers.IO) { JSONObject(App.py().callAttr("history_all", db, 5000).toString()) }
             log.text = buildLog(hi)
         }
 

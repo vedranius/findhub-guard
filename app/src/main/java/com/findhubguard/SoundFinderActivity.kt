@@ -337,7 +337,7 @@ class SoundFinderActivity : AppCompatActivity() {
                         val filtered = filterSample(gained)
                         sumFiltered += filtered * filtered
 
-                        corrWindow[corrPos] = gained.toFloat()
+                        corrWindow[corrPos] = filtered.toFloat()
                         corrPos = (corrPos + 1) % corrWindow.size
                         if (corrPos == 0) corrFull = true
                     }
@@ -350,19 +350,20 @@ class SoundFinderActivity : AppCompatActivity() {
                     envelope = if (target > envelope) envelope * 0.3 + target * 0.7
                                else envelope * 0.85 + target * 0.15
 
+                    // Always track rolling max for normalization
+                    rollingMax = max(rollingMax * 0.998, envelope)
+                    if (rollingMax < 5.0) rollingMax = 5.0
+
                     var level: Double
                     if (sampleData != null && corrFull) {
                         // Cross-correlation with recorded sample
                         val reordered = FloatArray(corrWindow.size)
                         for (i in corrWindow.indices) reordered[i] = corrWindow[(corrPos + i) % corrWindow.size]
                         val corr = normalizedCrossCorr(reordered, sampleData!!)
-                        // Combine: correlation + energy
-                        val energyFactor = (envelope / 100.0).coerceIn(0.0, 1.0)
+                        // Normalize energy to 0..1 based on rolling max
+                        val energyFactor = (envelope / rollingMax).coerceIn(0.0, 1.0)
                         level = (corr * 80.0 + energyFactor * 20.0).coerceIn(0.0, 100.0)
                     } else {
-                        // Fallback: bandpass energy only
-                        rollingMax = max(rollingMax * 0.998, envelope)
-                        if (rollingMax < 5.0) rollingMax = 5.0
                         level = (envelope / rollingMax * 100.0).coerceIn(0.0, 100.0)
                     }
                     main.post { updateUi(level) }
@@ -377,12 +378,13 @@ class SoundFinderActivity : AppCompatActivity() {
         audioThread?.start()
     }
 
-    /** Normalised cross-correlation (NCC) — returns 0..1 */
+    /** Normalised cross-correlation (NCC) — two-pass: coarse then fine. Returns 0..1 */
     private fun normalizedCrossCorr(signal: FloatArray, template: FloatArray): Double {
         if (signal.size < template.size) return 0.0
         val n = template.size
-        var best = 0.0
-        val step = max(1, n / 16)
+        // Coarse pass: large step to find approximate region
+        val coarseStep = max(1, n / 16)
+        var coarseBest = 0.0; var coarsePos = 0
         var pos = 0
         while (pos <= signal.size - n) {
             var corr = 0.0; var normS = 0.0; var normT = 0.0
@@ -393,8 +395,25 @@ class SoundFinderActivity : AppCompatActivity() {
             }
             val denom = sqrt(normS * normT)
             val ncc = if (denom > 1e-10) abs(corr / denom) else 0.0
+            if (ncc > coarseBest) { coarseBest = ncc; coarsePos = pos }
+            pos += coarseStep
+        }
+        // Fine pass: step=1 around the best coarse position
+        val fineStart = max(0, coarsePos - coarseStep)
+        val fineEnd = min(signal.size - n, coarsePos + coarseStep)
+        var best = coarseBest
+        pos = fineStart
+        while (pos <= fineEnd) {
+            var corr = 0.0; var normS = 0.0; var normT = 0.0
+            for (j in 0 until n) {
+                corr += signal[pos + j] * template[j].toDouble()
+                normS += signal[pos + j].toDouble() * signal[pos + j]
+                normT += template[j].toDouble() * template[j]
+            }
+            val denom = sqrt(normS * normT)
+            val ncc = if (denom > 1e-10) abs(corr / denom) else 0.0
             if (ncc > best) best = ncc
-            pos += step
+            pos++
         }
         return best
     }

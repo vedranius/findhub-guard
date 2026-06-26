@@ -41,6 +41,20 @@ class TrackerSettingsActivity : AppCompatActivity() {
     private val cropLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) {
             try {
+                // Crop output was written to temp file, NOT returned in data.data
+                val tmpFile = File(cacheDir, "crop_temp.png")
+                if (tmpFile.exists()) {
+                    val bmp = BitmapFactory.decodeFile(tmpFile.absolutePath)
+                    if (bmp != null) {
+                        val cropped = cropToSquare(bmp)
+                        val ref = TrackerIconHelper.saveCustomIcon(this, name, cropped)
+                        currentIcon = ref
+                        updateIconPreview()
+                        tmpFile.delete()
+                        return@registerForActivityResult
+                    }
+                }
+                // Fallback: try reading from result data URI
                 val uri = result.data?.data ?: return@registerForActivityResult
                 val inputStream = contentResolver.openInputStream(uri) ?: return@registerForActivityResult
                 val bmp = BitmapFactory.decodeStream(inputStream)
@@ -126,7 +140,7 @@ class TrackerSettingsActivity : AppCompatActivity() {
     private fun showIconPickerDialog() {
         val dialogView = layoutInflater.inflate(R.layout.dialog_icon_picker, null)
         val grid = dialogView.findViewById<RecyclerView>(R.id.iconGrid)
-        grid.layoutManager = GridLayoutManager(this, 4)
+        grid.layoutManager = GridLayoutManager(this, 3)
 
         val allOptions = TrackerIconHelper.builtInIcons.toMutableList()
         // Add "Custom photo" as the last option
@@ -186,10 +200,10 @@ class TrackerSettingsActivity : AppCompatActivity() {
 
     private fun cropToSquare(bitmap: Bitmap): Bitmap {
         val size = minOf(bitmap.width, bitmap.height)
+        if (size <= 0) return bitmap
         val x = (bitmap.width - size) / 2
         val y = (bitmap.height - size) / 2
         val cropped = Bitmap.createBitmap(bitmap, x, y, size, size)
-        // Resize to 256x256
         return Bitmap.createScaledBitmap(cropped, 256, 256, true)
     }
 
@@ -237,11 +251,12 @@ class TrackerSettingsActivity : AppCompatActivity() {
 
         override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int): VH {
             val iv = ImageView(parent.context).apply {
-                layoutParams = android.view.ViewGroup.LayoutParams(120, 120)
-                val dp16 = (16 * parent.context.resources.displayMetrics.density).toInt()
-                setPadding(dp16, dp16, dp16, dp16)
+                val density = parent.context.resources.displayMetrics.density
+                val cellPx = (72 * density).toInt()
+                layoutParams = android.view.ViewGroup.LayoutParams(cellPx, cellPx)
+                val dp8 = (8 * density).toInt()
+                setPadding(dp8, dp8, dp8, dp8)
                 scaleType = ImageView.ScaleType.FIT_CENTER
-                // Circular background
                 val bg = android.graphics.drawable.GradientDrawable().apply {
                     shape = android.graphics.drawable.GradientDrawable.OVAL
                     setColor(0x00000000)

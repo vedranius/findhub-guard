@@ -69,10 +69,12 @@
     <string name="period_7d">Zadnjih 7 dana</string>
     <string name="period_30d">Zadnjih 30 dana</string>
     <string name="period_all">Sve</string>
+    <string name="period_custom">Prilagođeni raspon…</string>
     <string name="timeline_empty">Nema zabilježenog kretanja za ovo razdoblje.</string>
     <string name="timeline_start">Početak</string>
     <string name="timeline_end">Kraj</string>
     <string name="timeline_count">Točaka: %1$d</string>
+    <string name="load_more">Učitaj više…</string>
     <string name="monitoring_title">FindHub Guard — praćenje aktivno</string>
     <string name="monitoring_text">Provjeravam geofence u pozadini</string>
     <string name="monitoring_stop">Zaustavi</string>
