@@ -97,4 +97,9 @@
     <string name="draw_need3">Add at least 3 points</string>
     <string name="add_zone_title_poly">Save drawn area</string>
     <string name="distance_fmt"> • %1$s away</string>
+    <string name="section_tracker">Tracker</string>
+    <string name="section_interval">Check interval</string>
+    <string name="app_subtitle">Tag guardian</string>
+    <string name="sec_notify">Notifications</string>
+    <string name="sec_alarm">Leash &amp; re-alerts</string>
 </resources>

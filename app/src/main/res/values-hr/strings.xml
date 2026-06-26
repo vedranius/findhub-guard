@@ -97,4 +97,9 @@
     <string name="draw_need3">Dodaj barem 3 točke</string>
     <string name="add_zone_title_poly">Spremi nacrtano područje</string>
     <string name="distance_fmt"> • %1$s od tebe</string>
+    <string name="section_tracker">Tracker</string>
+    <string name="section_interval">Interval provjere</string>
+    <string name="app_subtitle">Čuvar tagova</string>
+    <string name="sec_notify">Obavijesti</string>
+    <string name="sec_alarm">Leash i ponovni alarmi</string>
 </resources>
