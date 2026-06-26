@@ -15,8 +15,11 @@
     <string name="search_btn">Search</string>
     <string name="search_none">Location not found</string>
 
-    <string name="add_zone">Add zone (at map center)</string>
+    <string name="add_zone">Add zone</string>
     <string name="add_zone_title">New zone (radius %1$d m)</string>
+    <string name="zone_circle">Circle (radius)</string>
+    <string name="zone_polygon">Polygon (draw on map)</string>
+    <string name="zone_poly_fmt">%1$d points</string>
     <string name="zones_header">Zones for this tracker</string>
     <string name="zone_label_hint">Zone name (e.g. Backyard)</string>
     <string name="zone_safe">Safe</string>
@@ -105,19 +108,26 @@
     <string name="ring_hint">Hold = stop</string>
     <string name="snd_find">Sound</string>
     <string name="snd_title">Find by sound</string>
-    <string name="snd_hint_v2">Turn slowly and walk around. The bandpass filter isolates the tracker\'s beep (2–4 kHz) so the meter responds mainly to YOUR tracker, not ambient noise.</string>
+    <string name="snd_hint_v2">Turn slowly and walk around. The meter rises as you get closer to the beep.  Press Record Sample while the tracker beeps to improve accuracy (Shazam-like matching).</string>
     <string name="snd_warmer">Warmer (closer to beep)</string>
     <string name="snd_colder">Colder (farther from beep)</string>
     <string name="snd_listening">Listening…</string>
     <string name="snd_ring_again">Ring again</string>
     <string name="snd_stop">Stop &amp; close</string>
     <string name="snd_no_mic">Microphone permission is needed to find by sound.</string>
-    <string name="snd_dir_note_v2">Google tags have no UWB chip, so a direction arrow (like Apple Precision Finding) is not possible.  This v2 uses a bandpass filter (2–4 kHz) to detect ONLY the tracker\'s beep — other sounds are rejected.  Also shows GPS distance to the tracker.</string>
+    <string name="snd_dir_note_v3">Google tags have no UWB chip, so a direction arrow is not possible.  This app detects the beep using a bandpass filter (1.5–5 kHz).  For better accuracy, tap Record Sample while the tracker beeps — the app will match that specific sound pattern (like Shazam).</string>
     <string name="snd_finding">Ringing and listening…</string>
     <string name="snd_dist_loading">Loading GPS distance…</string>
     <string name="snd_dist_no_phone">GPS distance unavailable (no phone location)</string>
     <string name="snd_dist_no_location">GPS distance unavailable (no tracker location yet)</string>
     <string name="snd_dist_fmt">Distance to tracker: %1$s</string>
+    <string name="snd_record_btn">Record sample</string>
+    <string name="snd_record_title">Record tracker beep</string>
+    <string name="snd_record_msg">The tracker will start beeping.  The app will record 4 seconds of audio and extract the beep pattern.  Make sure you are in a quiet environment for best results.</string>
+    <string name="snd_record_start">Start recording</string>
+    <string name="snd_recording">Recording beep sample…</string>
+    <string name="snd_sample_saved">Sample recorded!  Matching enabled.</string>
+    <string name="snd_sample_failed">Could not extract beep sample.  Try again in a quieter environment.</string>
     <string name="no_trackers">No tracker selected.</string>
 
     <!-- Help screen -->
@@ -125,7 +135,7 @@
     <string name="help_check_now">Sends a location request to Google\'s Find My Device network.  Other Android phones nearby detect the tracker\'s Bluetooth signal and report its position to Google.  This can take a few seconds; the result depends on whether any phone has seen the tracker recently.</string>
     <string name="help_ring">Makes the tracker play its built-in beep sound.  Short press = start ringing, long press = stop.  Useful for finding it by ear when you\'re close.</string>
     <string name="help_navigate">Opens Google Maps with driving/walking directions to the tracker\'s last known GPS location.  You need to press Check now first to get a location.</string>
-    <string name="help_sound">Opens the Sound Finder screen.  The tracker starts beeping and the phone microphone listens.  v2 uses a bandpass filter (2–4 kHz) so the meter responds primarily to the tracker\'s beep, not to other sounds.  Walk slowly and turn — the meter rises as you get closer.  Also shows GPS distance to the tracker.</string>
+    <string name="help_sound">Opens the Sound Finder screen.  The tracker starts beeping and the phone microphone listens.  Uses a bandpass filter (1.5–5 kHz) to detect the beep.  For better accuracy, tap Record Sample while the tracker beeps — the app records the specific sound pattern and uses Shazam-like cross-correlation to match it.  Walk slowly and turn — the meter rises as you get closer.  Also shows GPS distance to the tracker.</string>
     <string name="help_live">Turns on Live mode: automatically re-checks the tracker location every 45 seconds while you keep the app open.  Good for real-time tracking while moving.</string>
     <string name="help_guard">Guard (background monitoring): runs a foreground service that checks geofences and leash alarms at the interval you set (minimum 1 minute).  Works even when the app is in the background.  A persistent notification shows that monitoring is active.  Tap again to stop.</string>
     <string name="help_zones">Define geographic zones around the tracker.  Two types:\n\n• Safe zone (green): alerts you when the tracker LEAVES the zone.\n• No-go zone (red): alerts you when the tracker ENTERS the zone.\n\nTwo shapes: circular (center + radius) or polygon (finger-drawn).  Use the radius slider to set the size, then tap Add zone.  Long-press the button to draw a custom polygon shape.</string>

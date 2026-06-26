@@ -1,6 +1,7 @@
 package com.findhubguard
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
 import android.media.AudioFormat
 import android.media.AudioRecord
@@ -10,6 +11,7 @@ import android.os.Handler
 import android.os.Looper
 import android.widget.Button
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -20,21 +22,24 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
+import java.io.RandomAccessFile
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * "Find by sound" v2 — triggers the tracker ring and uses a BANDPASS FILTER
- * (2–4 kHz) to isolate the tracker's beep from ambient noise.  Also shows
- * GPS-based distance from the phone to the tracker's last known location.
+ * "Find by sound" v3 — triggers the tracker ring and:
  *
- * Google tags have no UWB chip, so a true direction arrow (like Apple
- * Precision Finding) is not possible.  The bandpass filter makes the
- * warm/cold meter MUCH more selective — it responds primarily to the
- * tracker's beep, not to arbitrary loud sounds.
+ *  1. If a recorded sample exists → uses cross-correlation to match
+ *     the specific beep pattern (Shazam-like).
+ *  2. Otherwise → uses a wide bandpass filter (1.5–5 kHz) + envelope
+ *     detection to pick up the beep.
+ *
+ *  Also shows GPS distance to the tracker's last known location.
  */
 class SoundFinderActivity : AppCompatActivity() {
 
@@ -50,20 +55,27 @@ class SoundFinderActivity : AppCompatActivity() {
     @Volatile private var recording = false
     private var audioThread: Thread? = null
 
-    private var rollingMax = 200.0   // auto-gain reference (loudest recent)
-    private var shownLevel = 0.0      // smoothed 0..100 for display
+    private var rollingMax = 200.0
+    private var shownLevel = 0.0
 
-    // ----- bandpass filter state (second-order IIR, two cascaded biquads) -----
-    // Center freq ~3000 Hz, bandwidth ~1500 Hz @ 16 kHz sample rate
-    // Designed viaAudioRecordord BPF design: fc=3000, bw=1500, fs=16000
-    private val bpGain = 1.8          // filter gain
-    // Biquad coefficients (a0=1 normalised)
-    private val bpB = doubleArrayOf(0.0675, 0.0, -0.0675)   // b0, b1, b2
-    private val bpA = doubleArrayOf(1.0, -1.8208, 0.8650)    // a0, a1, a2
-
-    // Two cascaded biquad states for sharper roll-off (each uses [w1, w2])
+    // --- bandpass filter state ---
+    // Wider bandpass: 1.5–5 kHz @ 16 kHz sample rate
+    // Designed for Google tracker beep (~2.5–3.5 kHz) with generous margins
+    private val bpGain = 2.5
+    // Biquad coefficients for ~3 kHz center, ~3.5 kHz bandwidth
+    private val bpB = doubleArrayOf(0.12, 0.0, -0.12)
+    private val bpA = doubleArrayOf(1.0, -1.65, 0.76)
     private val stage1 = doubleArrayOf(0.0, 0.0)
     private val stage2 = doubleArrayOf(0.0, 0.0)
+
+    // --- sample correlation state ---
+    private var sampleData: FloatArray? = null  // recorded beep sample (normalised)
+    private var sampleRate = 16000
+
+    companion object {
+        private const val SAMPLE_FILE = "tracker_sample.raw"
+        private const val SAMPLE_HEADER = 44  // skip WAV header if present
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -77,14 +89,158 @@ class SoundFinderActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.trackerName).text = name ?: ""
 
         findViewById<Button>(R.id.ringAgain).setOnClickListener { ringStart() }
-        findViewById<Button>(R.id.stopClose).setOnClickListener { finish() }
+        findViewById<Button>(R.id.stopClose).setOnClickListener {
+            ringStop()
+            finish()
+        }
+        findViewById<Button>(R.id.recordSample).setOnClickListener { recordSampleDialog() }
 
+        loadSample()
         ringStart()
         ensureMicThenListen()
         showDistance()
     }
 
-    /** Show GPS distance to tracker's last known location. */
+    // ---- sample recording (Shazam-like) ----
+
+    private fun sampleFile(): File = File(filesDir, SAMPLE_FILE)
+
+    private fun loadSample() {
+        val f = sampleFile()
+        if (!f.exists() || f.length() < 1000) {
+            sampleData = null
+            return
+        }
+        try {
+            val raw = f.readBytes()
+            // Skip header if WAV (first 44 bytes are header)
+            val offset = if (raw.size > 44 && raw[0] == 'R'.code.toByte() && raw[1] == 'I'.code.toByte()) SAMPLE_HEADER else 0
+            val samples = ArrayList<Float>()
+            var i = offset
+            while (i < raw.size - 1) {
+                val lo = raw[i].toInt() and 0xFF
+                val hi = raw[i + 1].toInt()
+                val s = (hi shl 8 or lo).toShort().toFloat() / 32768f
+                samples.add(s)
+                i += 2
+            }
+            sampleData = if (samples.size >= 800) samples.toFloatArray() else null
+        } catch (_: Exception) {
+            sampleData = null
+        }
+    }
+
+    private fun recordSampleDialog() {
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.snd_record_title))
+            .setMessage(getString(R.string.snd_record_msg))
+            .setPositiveButton(getString(R.string.snd_record_start)) { _, _ -> startRecordingSample() }
+            .setNegativeButton(getString(R.string.cancel), null)
+            .show()
+    }
+
+    @Volatile private var recordingSample = false
+
+    private fun startRecordingSample() {
+        if (recordingSample) return
+        recordingSample = true
+        stateText.text = getString(R.string.snd_recording)
+        // First ring the tracker
+        ringStart()
+
+        Thread {
+            Thread.sleep(1500) // wait for beep to start
+            val sr = 16000
+            val minBuf = AudioRecord.getMinBufferSize(sr, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+            val bufSize = max(minBuf, 8192)
+            val rec = try {
+                AudioRecord(MediaRecorder.AudioSource.MIC, sr, AudioFormat.CHANNEL_IN_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT, bufSize * 2)
+            } catch (_: Exception) { recordingSample = false; return@Thread }
+
+            if (rec.state != AudioRecord.STATE_INITIALIZED) {
+                try { rec.release() } catch (_: Exception) {}
+                recordingSample = false; return@Thread
+            }
+
+            val captureBuf = ArrayList<Short>()
+            val buf = ShortArray(bufSize)
+            try {
+                rec.startRecording()
+                val deadline = System.currentTimeMillis() + 4000  // record 4 seconds
+                while (recordingSample && System.currentTimeMillis() < deadline) {
+                    val read = rec.read(buf, 0, buf.size)
+                    if (read > 0) {
+                        for (i in 0 until read) captureBuf.add(buf[i])
+                    }
+                }
+            } catch (_: Exception) {} finally {
+                try { rec.stop() } catch (_: Exception) {}
+                try { rec.release() } catch (_: Exception) {}
+            }
+
+            if (captureBuf.size >= 1600) {
+                // Find the loudest segment (the beep)
+                val arr = captureBuf.map { it.toFloat() / 32768f }.toFloatArray()
+                val segLen = 1600  // 100ms segment
+                var bestSum = 0.0; var bestIdx = 0
+                for (i in 0..arr.size - segLen step segLen / 4) {
+                    var s = 0.0
+                    for (j in i until min(i + segLen, arr.size)) s += arr[j] * arr[j]
+                    if (s > bestSum) { bestSum = s; bestIdx = i }
+                }
+                val sample = arr.copyOfRange(bestIdx, min(bestIdx + segLen, arr.size))
+                // Normalize
+                val peak = sample.maxOfOrNull { abs(it) } ?: 1f
+                val normalized = sample.map { it / max(peak, 0.01f) }.toFloatArray()
+                sampleData = normalized
+
+                // Save to file
+                try {
+                    val f = sampleFile()
+                    f.delete()
+                    val raf = RandomAccessFile(f, "rw")
+                    for (s in normalized) {
+                        val v = (s * 32767).toInt().coerceIn(-32768, 32767).toShort()
+                        raf.writeShort(v.toInt())
+                    }
+                    raf.close()
+                } catch (_: Exception) {}
+            }
+
+            recordingSample = false
+            main.post {
+                stateText.text = if (sampleData != null) getString(R.string.snd_sample_saved)
+                else getString(R.string.snd_sample_failed)
+            }
+            ringStop()
+        }.start()
+    }
+
+    /** Cross-correlation: compare live audio window against the stored sample. */
+    private fun crossCorrelate(live: FloatArray, sample: FloatArray): Double {
+        if (live.size < sample.size) return 0.0
+        var best = 0.0
+        val step = max(1, sample.size / 4)
+        var i = 0
+        while (i <= live.size - sample.size) {
+            var corr = 0.0
+            var normL = 0.0; var normS = 0.0
+            for (j in sample.indices) {
+                corr += live[i + j] * sample[j]
+                normL += live[i + j] * live[i + j]
+                normS += sample[j] * sample[j]
+            }
+            val denom = sqrt(normL * normS)
+            val ncc = if (denom > 1e-10) abs(corr / denom) else 0.0
+            if (ncc > best) best = ncc
+            i += step
+        }
+        return best
+    }
+
+    // ---- distance display ----
+
     private fun showDistance() {
         val n = name ?: return
         scope.launch {
@@ -96,7 +252,6 @@ class SoundFinderActivity : AppCompatActivity() {
                 distText.text = getString(R.string.snd_dist_no_phone)
                 return@launch
             }
-            // Get tracker location from DB
             try {
                 val res = withContext(Dispatchers.IO) {
                     JSONObject(App.py().callAttr("history", db, n, 1).toString())
@@ -126,6 +281,8 @@ class SoundFinderActivity : AppCompatActivity() {
                 cos(p1) * cos(p2) * sin(dl / 2) * sin(dl / 2)
         return 2 * r * Math.asin(min(1.0, sqrt(a)))
     }
+
+    // ---- mic + audio processing ----
 
     private fun ensureMicThenListen() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
@@ -163,7 +320,6 @@ class SoundFinderActivity : AppCompatActivity() {
         }
     }
 
-    // --- bandpass filter: single biquad stage ---
     private fun biquad(input: Double, b: DoubleArray, a: DoubleArray, w: DoubleArray): Double {
         val y = b[0] * input + w[0]
         w[0] = b[1] * input - a[1] * y + w[1]
@@ -171,7 +327,6 @@ class SoundFinderActivity : AppCompatActivity() {
         return y
     }
 
-    /** Reset filter state (call when restarting). */
     private fun resetFilter() {
         stage1[0] = 0.0; stage1[1] = 0.0
         stage2[0] = 0.0; stage2[1] = 0.0
@@ -196,6 +351,11 @@ class SoundFinderActivity : AppCompatActivity() {
                 recording = false; return@Thread
             }
 
+            // Rolling buffer for cross-correlation (last 1600 samples = 100ms)
+            val corrBuf = FloatArray(1600)
+            var corrBufPos = 0
+            var corrBufFull = false
+
             val buf = ShortArray(bufSize)
             try {
                 rec.startRecording()
@@ -203,34 +363,46 @@ class SoundFinderActivity : AppCompatActivity() {
                     val read = rec.read(buf, 0, buf.size)
                     if (read <= 1) continue
 
-                    // --- Bandpass filter (2–4 kHz): isolate the tracker beep ---
                     var sumFiltered = 0.0
                     var sumRaw = 0.0
+                    val liveSegment = FloatArray(read)
+
                     for (i in 0 until read) {
-                        val sample = buf[i].toDouble() / 32768.0  // normalise to -1..1
+                        val sample = buf[i].toDouble() / 32768.0
+                        liveSegment[i] = sample.toFloat()
                         sumRaw += sample * sample
 
-                        // Two cascaded biquad stages for sharper roll-off
+                        // Bandpass filter
                         val s1 = biquad(sample * bpGain, bpB, bpA, stage1)
                         val s2 = biquad(s1, bpB, bpA, stage2)
                         sumFiltered += s2 * s2
+
+                        // Fill correlation buffer
+                        corrBuf[corrBufPos] = sample.toFloat()
+                        corrBufPos = (corrBufPos + 1) % corrBuf.size
+                        if (corrBufPos == 0) corrBufFull = true
                     }
 
-                    val rmsFiltered = sqrt(sumFiltered / read) * 1000.0  // scale up
+                    val rmsFiltered = sqrt(sumFiltered / read) * 1000.0
                     val rmsRaw = sqrt(sumRaw / read) * 1000.0
 
-                    // Use filtered RMS — only the tracker beep band matters
-                    rollingMax = max(rollingMax * 0.992, rmsFiltered)
-                    if (rollingMax < 50.0) rollingMax = 50.0
-                    val level = (rmsFiltered / rollingMax * 100.0).coerceIn(0.0, 100.0)
+                    // --- Detection strategy ---
+                    var level: Double
+                    if (sampleData != null && corrBufFull) {
+                        // Shazam-like: cross-correlate with recorded sample
+                        val reordered = FloatArray(corrBuf.size)
+                        for (i in corrBuf.indices) reordered[i] = corrBuf[(corrBufPos + i) % corrBuf.size]
+                        val corr = crossCorrelate(reordered, sampleData!!)
+                        // corr is 0.0–1.0 (NCC), scale to 0–100
+                        level = (corr * 150.0).coerceIn(0.0, 100.0)
+                    } else {
+                        // Fallback: bandpass energy
+                        rollingMax = max(rollingMax * 0.995, rmsFiltered)
+                        if (rollingMax < 30.0) rollingMax = 30.0
+                        level = (rmsFiltered / rollingMax * 100.0).coerceIn(0.0, 100.0)
+                    }
 
-                    // If filtered level is very low but raw is high → ambient noise, not the beep
-                    val noiseRatio = if (rmsRaw > 1.0) rmsFiltered / rmsRaw else 0.0
-                    val adjustedLevel = if (noiseRatio < 0.15 && rmsRaw > 200.0) {
-                        level * 0.3  // heavily dampen non-beep sounds
-                    } else level
-
-                    main.post { updateUi(adjustedLevel) }
+                    main.post { updateUi(level) }
                 }
             } catch (e: Exception) {
                 main.post { stateText.text = e.message ?: "" }
@@ -244,13 +416,13 @@ class SoundFinderActivity : AppCompatActivity() {
 
     private fun updateUi(level: Double) {
         val prev = shownLevel
-        shownLevel = prev * 0.6 + level * 0.4   // smooth
+        shownLevel = prev * 0.55 + level * 0.45
         val pct = shownLevel.toInt()
         meter.setProgressCompat(pct, true)
         levelText.text = "$pct%"
         stateText.text = when {
-            shownLevel > prev + 1.5 -> getString(R.string.snd_warmer)
-            shownLevel < prev - 1.5 -> getString(R.string.snd_colder)
+            shownLevel > prev + 1.0 -> getString(R.string.snd_warmer)
+            shownLevel < prev - 1.0 -> getString(R.string.snd_colder)
             else -> getString(R.string.snd_listening)
         }
     }

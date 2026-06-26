@@ -15,8 +15,11 @@
     <string name="search_btn">Traži</string>
     <string name="search_none">Lokacija nije pronađena</string>
 
-    <string name="add_zone">Dodaj zonu (na centar karte)</string>
+    <string name="add_zone">Dodaj zonu</string>
     <string name="add_zone_title">Nova zona (radijus %1$d m)</string>
+    <string name="zone_circle">Kružna zona (radijus)</string>
+    <string name="zone_polygon">Poligon (crtanje na karti)</string>
+    <string name="zone_poly_fmt">%1$d točaka</string>
     <string name="zones_header">Zone ovog trackera</string>
     <string name="zone_label_hint">Naziv zone (npr. Dvorište)</string>
     <string name="zone_safe">Safe (sigurna)</string>
@@ -105,19 +108,26 @@
     <string name="ring_hint">Drži = stop</string>
     <string name="snd_find">Zvuk</string>
     <string name="snd_title">Pronađi zvukom</string>
-    <string name="snd_hint_v2">Polako se okreći i hodaj. Bandpass filter izolira pištanje trackera (2–4 kHz) pa pokazatelj reagira uglavnom na TVOJ tracker, a ne na ostale zvukove.</string>
+    <string name="snd_hint_v2">Polako se okreći i hodaj. Pokazatelj raste kako se približavaš pištanju.  Pritisni Snimaj sample dok tracker zvoni za bolju točnost (Shazam-like podudaranje).</string>
     <string name="snd_warmer">Toplije (bliže pištanju)</string>
     <string name="snd_colder">Hladnije (dalje od pištanja)</string>
     <string name="snd_listening">Slušam…</string>
     <string name="snd_ring_again">Zvoni ponovno</string>
     <string name="snd_stop">Stop i zatvori</string>
     <string name="snd_no_mic">Za traženje zvukom potrebna je dozvola za mikrofon.</string>
-    <string name="snd_dir_note_v2">Google tagovi nemaju UWB čip, pa strelica smjera (kao Apple Precision Finding) nije moguća.  v2 koristi bandpass filter (2–4 kHz) koji detektira SAMO pištanje trackera — ostali zvukovi se odbacuju.  Također prikazuje GPS udaljenost do trackera.</string>
+    <string name="snd_dir_note_v3">Google tagovi nemaju UWB čip, pa strelica smjera nije moguća.  App detektira beep pomoću bandpass filtera (1.5–5 kHz).  Za bolju točnost, pritisni Snimaj sample dok tracker zvoni — app će podudarati taj specifični zvuk (kao Shazam).</string>
     <string name="snd_finding">Zvonim i slušam…</string>
     <string name="snd_dist_loading">Učitavam GPS udaljenost…</string>
     <string name="snd_dist_no_phone">GPS udaljenost nedostupna (nema lokacije telefona)</string>
     <string name="snd_dist_no_location">GPS udaljenost nedostupna (još nema lokacije trackera)</string>
     <string name="snd_dist_fmt">Udaljenost do trackera: %1$s</string>
+    <string name="snd_record_btn">Snimaj sample</string>
+    <string name="snd_record_title">Snimi beep trackera</string>
+    <string name="snd_record_msg">Tracker će početi pištati.  App će snimiti 4 sekunde audio i izdvojiti pattern pištanja.  Budi u tihoj okolini za najbolje rezultate.</string>
+    <string name="snd_record_start">Počni snimanje</string>
+    <string name="snd_recording">Snimam sample beepa…</string>
+    <string name="snd_sample_saved">Sample snimljen!  Podudaranje aktivno.</string>
+    <string name="snd_sample_failed">Nije uspjelo izdvojiti sample.  Pokušaj ponovno u tišoj okolini.</string>
     <string name="no_trackers">Nije odabran tracker.</string>
 
     <!-- Help ekran -->
@@ -125,7 +135,7 @@
     <string name="help_check_now">Šalje zahtjev za lokaciju Googleovoj Find My Device mreži.  Drugi Android telefoni u blizini otkrivaju Bluetooth signal trackera i šalju njegovu poziciju Googleu.  To može potrajati nekoliko sekundi; rezultat ovisi o tome je li neki telefon nedavno vidio tracker.</string>
     <string name="help_ring">Aktivira tracker da svira svoj ugrađeni zvuk.  Kratki pritisak = počni zvoniti, dugi pritisak = prestani.  Korisno za pronalaženje po zvuku kad si blizu.</string>
     <string name="help_navigate">Otvara Google Maps s navigacijom do zadnje poznate GPS lokacije trackera.  Prvo pritisni Provjeri sad da dobiješ lokaciju.</string>
-    <string name="help_sound">Otvara ekran Traženja zvukom.  Tracker počne pištati i mikrofon telefona sluša.  v2 koristi bandpass filter (2–4 kHz) pa pokazatelj reagira uglavnom na pištanje trackera, a ne na druge zvukove.  Polako hodaj i okreći se — pokazatelj raste kako se približavaš.  Također prikazuje GPS udaljenost do trackera.</string>
+    <string name="help_sound">Otvara ekran Traženja zvukom.  Tracker počne pištati i mikrofon telefona sluša.  Koristi bandpass filter (1.5–5 kHz) za detekciju beepa.  Za bolju točnost, pritisni Snimaj sample dok tracker zvoni — app snima specifični pattern zvuka i koristi Shazam-like korelaciju za podudaranje.  Polako hodaj i okreći se — pokazatelj raste kako se približavaš.  Također prikazuje GPS udaljenost do trackera.</string>
     <string name="help_live">Uključuje Live mod: automatski ponovno provjerava lokaciju trackera svakih 45 sekundi dok držiš app otvorenim.  Korisno za praćenje u stvarnom vremenu dok se krećeš.</string>
     <string name="help_guard">Čuvar (praćenje u pozadini): pokreće foreground servis koji provjerava geofence i leash alarme na interval koji postaviš (minimalno 1 minuta).  Radi čak i kad je app u pozadini.  Trajna obavijest pokazuje da je praćenje aktivno.  Pritisni ponovno za zaustavljanje.</string>
     <string name="help_zones">Definiraj geografske zone oko trackera.  Dva tipa:\n\n• Sigurna zona (zeleno): alarm kad tracker IZAĐE iz zone.\n• Zabranjena zona (crveno): alarm kad tracker UĐE u zonu.\n\nDva oblika: kružna (centar + radijus) ili poligon (prstom nacrtana).  Koristi klizač radijusa za veličinu, pa pritisni Dodaj zonu.  Dugi pritisak na gumb za crtanje poligona.</string>

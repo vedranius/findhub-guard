@@ -117,10 +117,8 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btnSearch).setOnClickListener { doSearch() }
         findViewById<Button>(R.id.addZone).setOnClickListener {
-            if (drawMode) finishDrawZone() else addZoneDialog()
-        }
-        findViewById<Button>(R.id.addZone).setOnLongClickListener {
-            if (drawMode) cancelDrawZone() else startDrawZone(); true
+            if (drawMode) { cancelDrawZone(); return@setOnClickListener }
+            showAddZoneDialog()
         }
         findViewById<Button>(R.id.checkNow).setOnClickListener { checkNow() }
         findViewById<Button>(R.id.ring).setOnClickListener { ring(true) }
@@ -267,8 +265,15 @@ class MainActivity : AppCompatActivity() {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             val label = z.optString("label", "Zona")
             val kind = if (z.optString("kind") == "nogo") "NO-GO" else "safe"
+            val isPoly = z.has("poly")
+            val sizeStr = if (isPoly) {
+                val pts = z.optJSONArray("poly")
+                getString(R.string.zone_poly_fmt, pts?.length() ?: 0)
+            } else {
+                "${z.optDouble("radius_m", 200.0).toInt()} m"
+            }
             val tv = TextView(this).apply {
-                text = "• $label  ($kind, ${z.getDouble("radius_m").toInt()} m)"
+                text = "• $label  ($kind, $sizeStr)"
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
             val del = Button(this).apply {
@@ -278,6 +283,23 @@ class MainActivity : AppCompatActivity() {
             row.addView(tv); row.addView(del)
             zoneList.addView(row)
         }
+    }
+
+    private fun showAddZoneDialog() {
+        val items = arrayOf(
+            getString(R.string.zone_circle),   // "Kružna zona (radijus)"
+            getString(R.string.zone_polygon)   // "Poligon (crtanje)"
+        )
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.add_zone))
+            .setItems(items) { _, which ->
+                when (which) {
+                    0 -> addZoneDialog()       // circle
+                    1 -> startDrawZone()       // polygon
+                }
+            }
+            .setNegativeButton(getString(R.string.cancel), null)
+            .show()
     }
 
     private fun addZoneDialog() {
