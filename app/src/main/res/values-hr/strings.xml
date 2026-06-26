@@ -84,4 +84,17 @@
     <string name="crash_empty">Nema zabilježenih padova.</string>
     <string name="timeline_hint">dodir reda = prikaži na karti, dugi pritisak = kopiraj</string>
     <string name="timeline_truncated">Prikazano %1$d najnovijih od %2$d provjera</string>
+    <string name="account_btn">👤</string>
+    <string name="account_title">Račun</string>
+    <string name="account_email_fmt">Račun: %1$s</string>
+    <string name="account_logged_in">Status: prijavljen</string>
+    <string name="account_logged_out">Status: nije prijavljen</string>
+    <string name="account_relogin">Prijavi se ponovno</string>
+    <string name="account_trackers_fmt">Trackera: %1$d</string>
+    <string name="account_battery_note">Napomena: Googleova Find My Device mreža ne otkriva razinu baterije taga, pa se baterija ovdje ne može prikazati.</string>
+    <string name="draw_hint">Dodiruj kartu za točke, pa pritisni "Gotovo" za spremanje područja. Dugi pritisak na gumb = odustani.</string>
+    <string name="draw_finish_fmt">Gotovo (%1$d)</string>
+    <string name="draw_need3">Dodaj barem 3 točke</string>
+    <string name="add_zone_title_poly">Spremi nacrtano područje</string>
+    <string name="distance_fmt"> • %1$s od tebe</string>
 </resources>

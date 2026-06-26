@@ -48,6 +48,17 @@ def login_state() -> dict:
     }
 
 
+def account_info() -> str:
+    """JSON account summary for the account screen."""
+    try:
+        st = login_state()
+        return json.dumps({"ok": True, "logged_in": bool(st.get("logged_in")),
+                           "has_key": bool(st.get("has_shared_key")),
+                           "email": st.get("email", "")})
+    except Exception as exc:  # noqa: BLE001
+        return json.dumps({"ok": False, "error": f"{exc}"})
+
+
 # ------------------------------------------------------------------- login step 1
 def complete_login(oauth_token: str) -> str:
     try:
@@ -165,7 +176,7 @@ def run_check(config_json: str) -> str:
     """
     try:
         from findhub_guard import finder, notifier
-        from findhub_guard.geofence import haversine_m
+        from findhub_guard.geofence import haversine_m, point_in_polygon, distance_to_polygon_m
         from findhub_guard.store import Store
 
         cfg = json.loads(config_json)
@@ -230,8 +241,13 @@ def run_check(config_json: str) -> str:
             for z in zones:
                 label = z.get("label", "Zona")
                 kind = z.get("kind", "safe")
-                dist = haversine_m(fix.lat, fix.lon, float(z["lat"]), float(z["lon"]))
-                inside = dist <= float(z["radius_m"])
+                poly = z.get("poly")
+                if poly and len(poly) >= 3:
+                    inside = point_in_polygon(fix.lat, fix.lon, poly)
+                    dist = 0.0 if inside else distance_to_polygon_m(fix.lat, fix.lon, poly)
+                else:
+                    dist = haversine_m(fix.lat, fix.lon, float(z["lat"]), float(z["lon"]))
+                    inside = dist <= float(z["radius_m"])
                 bad = (kind == "safe" and not inside) or (kind == "nogo" and inside)
 
                 st = store.get_zone_state(name, label)

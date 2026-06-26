@@ -36,6 +36,8 @@ import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polygon
 import org.osmdroid.views.overlay.Polyline
+import org.osmdroid.events.MapEventsReceiver
+import org.osmdroid.views.overlay.MapEventsOverlay
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -64,6 +66,9 @@ class MainActivity : AppCompatActivity() {
     private var trail: Polyline? = null
     private val lastLocated = HashMap<String, GeoPoint>()
     private var liveOn = false
+    private var drawMode = false
+    private val drawPts = mutableListOf<GeoPoint>()
+    private var drawLine: Polyline? = null
     private val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
 
     private fun db() = File(filesDir, "findhub_guard.db").absolutePath
@@ -81,6 +86,16 @@ class MainActivity : AppCompatActivity() {
         map.setMultiTouchControls(true)
         map.controller.setZoom(15.0)
         map.controller.setCenter(GeoPoint(45.8150, 15.9819))
+
+        // Tap handler used for finger-drawing a polygon zone.
+        val tapReceiver = object : MapEventsReceiver {
+            override fun singleTapConfirmedHelper(p: GeoPoint): Boolean {
+                if (drawMode) { addDrawVertex(p); return true }
+                return false
+            }
+            override fun longPressHelper(p: GeoPoint): Boolean = false
+        }
+        map.overlays.add(0, MapEventsOverlay(tapReceiver))
 
         spinner = findViewById(R.id.spinner)
         search = findViewById(R.id.search)
@@ -101,7 +116,12 @@ class MainActivity : AppCompatActivity() {
         intervalBar.setOnSeekBarChangeListener(bar { updateLabels() })
 
         findViewById<Button>(R.id.btnSearch).setOnClickListener { doSearch() }
-        findViewById<Button>(R.id.addZone).setOnClickListener { addZoneDialog() }
+        findViewById<Button>(R.id.addZone).setOnClickListener {
+            if (drawMode) finishDrawZone() else addZoneDialog()
+        }
+        findViewById<Button>(R.id.addZone).setOnLongClickListener {
+            if (drawMode) cancelDrawZone() else startDrawZone(); true
+        }
         findViewById<Button>(R.id.checkNow).setOnClickListener { checkNow() }
         findViewById<Button>(R.id.ring).setOnClickListener { ring(true) }
         findViewById<Button>(R.id.ring).setOnLongClickListener { ring(false); true }
@@ -120,6 +140,9 @@ class MainActivity : AppCompatActivity() {
         updateMonitorLabel()
         findViewById<TextView>(R.id.version).text = "v" + BuildConfig.VERSION_NAME
         findViewById<Button>(R.id.lang).setOnClickListener { pickLanguage() }
+        findViewById<Button>(R.id.account).setOnClickListener {
+            startActivity(Intent(this, AccountActivity::class.java))
+        }
 
         loadTrackers()
     }
@@ -134,21 +157,98 @@ class MainActivity : AppCompatActivity() {
     private fun zoneColor(kind: String) =
         if (kind == "nogo") 0xFFD32F2F.toInt() else 0xFF00897B.toInt()
 
+    private fun haversineM(la1: Double, lo1: Double, la2: Double, lo2: Double): Double {
+        val r = 6371000.0
+        val p1 = Math.toRadians(la1); val p2 = Math.toRadians(la2)
+        val dp = Math.toRadians(la2 - la1); val dl = Math.toRadians(lo2 - lo1)
+        val a = Math.sin(dp / 2) * Math.sin(dp / 2) +
+                Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2)
+        return 2 * r * Math.asin(Math.min(1.0, Math.sqrt(a)))
+    }
+
     private fun drawZones() {
         zoneOverlays.forEach { map.overlays.remove(it) }
         zoneOverlays.clear()
         for (i in 0 until workingZones.length()) {
             val z = workingZones.getJSONObject(i)
             val col = zoneColor(z.optString("kind", "safe"))
+            val poly = z.optJSONArray("poly")
             val c = Polygon().apply {
-                points = Polygon.pointsAsCircle(
-                    GeoPoint(z.getDouble("lat"), z.getDouble("lon")), z.getDouble("radius_m"))
+                points = if (poly != null && poly.length() >= 3) {
+                    (0 until poly.length()).map {
+                        val pt = poly.getJSONArray(it)
+                        GeoPoint(pt.getDouble(0), pt.getDouble(1))
+                    }
+                } else {
+                    Polygon.pointsAsCircle(
+                        GeoPoint(z.getDouble("lat"), z.getDouble("lon")), z.getDouble("radius_m"))
+                }
                 fillPaint.color = (0x33000000.toInt()) or (col and 0x00FFFFFF)
                 outlinePaint.color = col
                 outlinePaint.strokeWidth = 4f
             }
             zoneOverlays.add(c); map.overlays.add(c)
         }
+        map.invalidate()
+    }
+
+    private fun startDrawZone() {
+        drawMode = true
+        drawPts.clear()
+        drawLine?.let { map.overlays.remove(it); drawLine = null }
+        findViewById<Button>(R.id.addZone).text = getString(R.string.draw_finish_fmt, 0)
+        info.text = getString(R.string.draw_hint)
+        Toast.makeText(this, getString(R.string.draw_hint), Toast.LENGTH_LONG).show()
+    }
+
+    private fun addDrawVertex(p: GeoPoint) {
+        drawPts.add(p)
+        drawLine?.let { map.overlays.remove(it) }
+        val pl = Polyline().apply {
+            setPoints(if (drawPts.size >= 3) drawPts + drawPts.first() else drawPts.toList())
+            outlinePaint.color = 0xFF00897B.toInt(); outlinePaint.strokeWidth = 5f
+        }
+        drawLine = pl; map.overlays.add(pl)
+        findViewById<Button>(R.id.addZone).text = getString(R.string.draw_finish_fmt, drawPts.size)
+        map.invalidate()
+    }
+
+    private fun finishDrawZone() {
+        if (drawPts.size < 3) {
+            Toast.makeText(this, getString(R.string.draw_need3), Toast.LENGTH_SHORT).show(); return
+        }
+        val v = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(40, 20, 40, 0) }
+        val labelEt = EditText(this).apply { hint = getString(R.string.zone_label_hint) }
+        val kindSp = Spinner(this).apply {
+            adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item,
+                listOf(getString(R.string.zone_safe), getString(R.string.zone_nogo)))
+        }
+        v.addView(labelEt); v.addView(kindSp)
+        AlertDialog.Builder(this).setTitle(R.string.add_zone_title_poly).setView(v)
+            .setPositiveButton(R.string.add) { _, _ ->
+                val poly = JSONArray()
+                for (gp in drawPts) poly.put(JSONArray().put(gp.latitude).put(gp.longitude))
+                val z = JSONObject().apply {
+                    put("label", labelEt.text.toString().ifEmpty { getString(R.string.zone_default) })
+                    put("kind", if (kindSp.selectedItemPosition == 1) "nogo" else "safe")
+                    put("poly", poly)
+                }
+                workingZones.put(z)
+                exitDrawMode(); drawZones(); refreshZoneList()
+                Toast.makeText(this, getString(R.string.saved), Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton(R.string.cancel, null).show()
+    }
+
+    private fun cancelDrawZone() {
+        exitDrawMode(); Toast.makeText(this, getString(R.string.cancel), Toast.LENGTH_SHORT).show()
+    }
+
+    private fun exitDrawMode() {
+        drawMode = false
+        drawPts.clear()
+        drawLine?.let { map.overlays.remove(it); drawLine = null }
+        findViewById<Button>(R.id.addZone).text = getString(R.string.add_zone)
         map.invalidate()
     }
 
@@ -268,6 +368,12 @@ class MainActivity : AppCompatActivity() {
             val lo = res.optJSONObject("locations")?.optJSONObject(name)
             if (lo == null) { info.text = getString(R.string.not_found); return@launch }
             showLocated(name, lo.getDouble("lat"), lo.getDouble("lon"), lo.getLong("time"), lo.optInt("accuracy"))
+            if (phone != null) {
+                val d = haversineM(phone.first, phone.second, lo.getDouble("lat"), lo.getDouble("lon"))
+                val ds = if (d >= 1000) String.format(Locale.US, "%.1f km", d / 1000.0)
+                         else String.format(Locale.US, "%.0f m", d)
+                info.append(getString(R.string.distance_fmt, ds))
+            }
             drawTrail(name)
         }
     }

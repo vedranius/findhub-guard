@@ -55,13 +55,32 @@ class LogActivity : AppCompatActivity() {
 
     private fun t(ts: Long) = if (ts > 0) fmt.format(Date(ts * 1000)) else "—"
 
+    private fun fmtDist(m: Double): String =
+        if (m >= 1000) String.format(Locale.US, "%.1f km", m / 1000.0)
+        else String.format(Locale.US, "%.0f m", m)
+
+    private fun haversine(la1: Double, lo1: Double, la2: Double, lo2: Double): Double {
+        val r = 6371000.0
+        val p1 = Math.toRadians(la1); val p2 = Math.toRadians(la2)
+        val dp = Math.toRadians(la2 - la1); val dl = Math.toRadians(lo2 - lo1)
+        val a = Math.sin(dp / 2) * Math.sin(dp / 2) +
+                Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2)
+        return 2 * r * Math.asin(Math.min(1.0, Math.sqrt(a)))
+    }
+
     private fun buildOverview(ov: JSONObject): String {
         if (!ov.optBoolean("ok")) return "Greška: ${ov.optString("error")}"
         val arr = ov.optJSONArray("trackers") ?: return "Nema podataka."
+        val phone = Loc.last(this)
         val sb = StringBuilder()
         for (i in 0 until arr.length()) {
             val o = arr.getJSONObject(i)
-            sb.append("• ${o.optString("name")}\n")
+            sb.append("• ${o.optString("name")}")
+            if (phone != null && !o.isNull("last_lat")) {
+                val d = haversine(phone.first, phone.second, o.optDouble("last_lat"), o.optDouble("last_lon"))
+                sb.append("   (${fmtDist(d)} od tebe)")
+            }
+            sb.append("\n")
             sb.append("   ping: ${t(o.optLong("last_time"))}")
             if (!o.isNull("last_lat")) sb.append("  (${o.optDouble("last_lat")}, ${o.optDouble("last_lon")})")
             sb.append("\n")
@@ -69,6 +88,7 @@ class LogActivity : AppCompatActivity() {
             o.optJSONObject("last_enter")?.let { sb.append("   ulaz: ${t(it.optLong("ts"))} — \"${it.optString("zone")}\"\n") }
             sb.append("\n")
         }
+        sb.append(getString(R.string.account_battery_note))
         return sb.toString().ifEmpty { "Nema trackera u logu." }
     }
 

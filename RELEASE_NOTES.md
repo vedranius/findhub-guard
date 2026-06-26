@@ -1,27 +1,29 @@
-# FindHub Guard 1.3.5
+# FindHub Guard 1.3.6
 
-„Check now" brži i pouzdaniji, notifikacije otvaraju lokaciju na karti, i Timeline
-sada ima popis svih provjera s vremenom i točnom lokacijom.
+Kritičan popravak (novi tracker više ne ruši app) + crtanje geofencea prstom,
+udaljenost po trackeru i ekran računa.
 
-## Popravljeno
-- **„Check now" više ne „visi".** Prije je pozadinski servis držao zaključan cijeli
-  ciklus (do minutu+), pa je ručna provjera čekala iza njega i činilo se da ništa
-  ne radi. Sada se zaključava **samo pojedinačni poziv** Googleu, pa se ručna
-  provjera ubaci između — odmah reagira. Timeout po lociranju smanjen na 30 s.
-- **Klik na notifikaciju sada otvara lokaciju na karti** (Google Maps), umjesto
-  da samo otvori app i izgubi link. Svaka notifikacija vodi na **svoju** lokaciju.
+## Popravljeno (kritično)
+- **Dodavanje novog trackera više ne ruši aplikaciju.** Prije bi jedan novi /
+  još-neprovisioniran uređaj srušio parsiranje cijelog popisa, pa se **nijedan**
+  tracker ne bi vidio i app bi se „zaglavio". Sada se popis čita otporno —
+  problematičan uređaj se preskoči, ostali rade normalno.
 
 ## Novo
-- **Timeline — popis svih provjera ispod karte.** Za odabrani tracker i razdoblje
-  vidiš listu: **vrijeme svake provjere + točna lokacija**. 
-  - **Dodir reda** → prikaže tu točku na karti (zumira i označi).
-  - **Dugi pritisak na red** → kopira koordinate (lat, lon) u međuspremnik.
-  Tako je jasno kada je tracker gdje bio. (Prikazuje se zadnjih 200 provjera; linija
-  na karti i dalje crta cijelo razdoblje.)
+- **Crtanje geofencea prstom (poligon).** Više nisi ograničen na krug:
+  - **Dugi pritisak** na „Dodaj zonu" → uđeš u crtanje.
+  - **Dodiruj kartu** da slažeš točke područja.
+  - Gumb pokazuje „Gotovo (N)"; pritisni ga → odabereš naziv i safe/no-go → spremi.
+  - (Dugi pritisak za odustajanje.) Radi uz postojeće kružne zone.
+- **Udaljenost trackera od tebe.** U ekranu **Log** (pregled) i kod „Provjeri sad"
+  prikazuje se udaljenost trackera od tvog mobitela (m, ili km ako je >1000 m).
+- **Ekran računa (👤).** Vidiš prijavljeni Google račun (email), status prijave,
+  broj trackera i verziju aplikacije, uz gumb za ponovnu prijavu.
 
-## Napomena
-Svježina lokacije i dalje ovisi o Googleovom rate-limitu (~par sati po tagu); kad
-nema svježeg fixa, koristi se zadnja poznata lokacija.
+## O bateriji (iskreno)
+Googleova Find My Device mreža **ne otkriva razinu baterije** taga kroz ovaj
+(neslužbeni) put — samo lokaciju. Zato bateriju ne mogu prikazati bez službene
+Find Hub aplikacije; u Logu stoji i napomena o tome.
 
 ## Instalacija
-Preko prethodne, bez brisanja. `FindHubGuard-v1.3.5.apk` iz Releases (Latest).
+Preko prethodne, bez brisanja. `FindHubGuard-v1.3.6.apk` iz Releases (Latest).

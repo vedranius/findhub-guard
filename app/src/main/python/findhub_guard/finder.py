@@ -39,13 +39,40 @@ class LocationFix:
 
 
 def list_trackers() -> List[Tuple[str, str]]:
-    """Return [(device_name, canonic_id), ...] for all Spot devices/tags."""
+    """Return [(device_name, canonic_id), ...] for all Spot devices/tags.
+
+    Robust against a just-added / not-yet-provisioned tracker: a single device
+    that fails to parse (missing name, no canonic id, unexpected fields) is
+    SKIPPED instead of breaking the whole list. Previously one bad device made
+    the entire tracker list disappear and froze the app.
+    """
     from NovaApi.ListDevices.nbe_list_devices import request_device_list
-    from ProtoDecoders.decoder import parse_device_list_protobuf, get_canonic_ids
+    from ProtoDecoders.decoder import parse_device_list_protobuf
+    from ProtoDecoders import DeviceUpdate_pb2
 
     result_hex = request_device_list()
+    if not result_hex:
+        return []
     device_list = parse_device_list_protobuf(result_hex)
-    return list(get_canonic_ids(device_list))
+
+    out: List[Tuple[str, str]] = []
+    for device in device_list.deviceMetadata:
+        try:
+            ident = device.identifierInformation
+            if ident.type == DeviceUpdate_pb2.IDENTIFIER_ANDROID:
+                canonic_ids = ident.phoneInformation.canonicIds.canonicId
+            else:
+                canonic_ids = ident.canonicIds.canonicId
+            name = device.userDefinedDeviceName or ""
+            for cid in canonic_ids:
+                cid_val = getattr(cid, "id", "") or ""
+                if not cid_val:
+                    continue
+                out.append((name or cid_val, cid_val))
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Skipping a device that failed to parse: %s", exc)
+            continue
+    return out
 
 
 def _extract_fixes(device_update) -> List[LocationFix]:

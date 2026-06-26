@@ -84,4 +84,17 @@
     <string name="crash_empty">No crashes logged.</string>
     <string name="timeline_hint">tap a row = show on map, long-press = copy</string>
     <string name="timeline_truncated">Showing newest %1$d of %2$d checks</string>
+    <string name="account_btn">👤</string>
+    <string name="account_title">Account</string>
+    <string name="account_email_fmt">Account: %1$s</string>
+    <string name="account_logged_in">Status: signed in</string>
+    <string name="account_logged_out">Status: not signed in</string>
+    <string name="account_relogin">Sign in again</string>
+    <string name="account_trackers_fmt">Trackers: %1$d</string>
+    <string name="account_battery_note">Note: Google's Find My Device network does not expose tag battery level, so battery cannot be shown here.</string>
+    <string name="draw_hint">Tap the map to add points, then tap "Done" to save the area. Long-press the button to cancel.</string>
+    <string name="draw_finish_fmt">Done (%1$d)</string>
+    <string name="draw_need3">Add at least 3 points</string>
+    <string name="add_zone_title_poly">Save drawn area</string>
+    <string name="distance_fmt"> • %1$s away</string>
 </resources>
