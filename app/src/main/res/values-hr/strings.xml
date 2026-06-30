@@ -134,6 +134,12 @@
     <string name="no_trackers">Nije odabran tracker.</string>
     <string name="ble_proximity_fmt">BLE blizina: %1$d%% (%2$s, %3$d dBm)</string>
 
+    <!-- Loading indicators -->
+    <string name="loading_trackers">Učitavam trackere…</string>
+    <string name="loading_timeline">Učitavam kronologiju…</string>
+    <string name="loading_overview">Učitavam pregled…</string>
+    <string name="loading_log">Učitavam log događaja…</string>
+
     <!-- Help ekran -->
     <string name="help_title">Pomoć</string>
     <string name="help_check_now">Šalje zahtjev za lokaciju Googleovoj Find My Device mreži.  Drugi Android telefoni u blizini otkrivaju Bluetooth signal trackera i šalju njegovu poziciju Googleu.  To može potrajati nekoliko sekundi; rezultat ovisi o tome je li neki telefon nedavno vidio tracker.</string>

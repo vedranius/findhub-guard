@@ -349,11 +349,13 @@ class MainActivity : AppCompatActivity() {
 
     // ------------------------------------------------------------- trackers
     private fun loadTrackers() {
+        info.text = getString(R.string.loading_trackers)
         scope.launch {
             val res = withContext(Dispatchers.IO) {
                 JSONObject(App.py().callAttr("list_trackers").toString())
             }
             if (!res.optBoolean("ok")) {
+                info.text = getString(R.string.tracker_error, res.optString("error"))
                 Toast.makeText(this@MainActivity,
                     getString(R.string.tracker_error, res.optString("error")), Toast.LENGTH_LONG).show()
                 return@launch
@@ -397,7 +399,15 @@ class MainActivity : AppCompatActivity() {
         info.text = if (p != null) "${p.latitude}, ${p.longitude}" else getString(R.string.no_location_yet)
         if (workingZones.length() > 0) {
             val z = workingZones.getJSONObject(0)
-            map.controller.setCenter(GeoPoint(z.getDouble("lat"), z.getDouble("lon")))
+            if (z.has("lat") && z.has("lon")) {
+                map.controller.setCenter(GeoPoint(z.getDouble("lat"), z.getDouble("lon")))
+            } else {
+                val poly = z.optJSONArray("poly")
+                if (poly != null && poly.length() >= 3) {
+                    val first = poly.getJSONArray(0)
+                    map.controller.setCenter(GeoPoint(first.getDouble(0), first.getDouble(1)))
+                }
+            }
         }
         drawTrail(name)
     }

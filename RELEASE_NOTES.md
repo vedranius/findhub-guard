@@ -1,3 +1,18 @@
+# FindHub Guard v1.4.6-Mimo
+
+## Fixed: Crash when selecting tracker
+- `JSONException: No value for lat` crash when selecting a tracker that has polygon zones (which don't have `lat`/`lon` fields)
+- Now safely handles both circle zones (`lat`/`lon`) and polygon zones (`poly` array)
+
+## New: Loading Indicators
+- All async operations now show descriptive loading text so the user knows the app is working:
+  - "Loading trackers…" when the tracker list is being fetched
+  - "Loading timeline…" when timeline data is being fetched
+  - "Loading overview…" / "Loading event log…" on the Log screen
+- Loading indicators appear in both English and Croatian
+
+---
+
 # FindHub Guard v1.4.5-Mimo
 
 ## Fixed: Icon Picker Grid

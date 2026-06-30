@@ -134,6 +134,12 @@
     <string name="no_trackers">No tracker selected.</string>
     <string name="ble_proximity_fmt">BLE proximity: %1$d%% (%2$s, %3$d dBm)</string>
 
+    <!-- Loading indicators -->
+    <string name="loading_trackers">Loading trackers…</string>
+    <string name="loading_timeline">Loading timeline…</string>
+    <string name="loading_overview">Loading overview…</string>
+    <string name="loading_log">Loading event log…</string>
+
     <!-- Help screen -->
     <string name="help_title">Help</string>
     <string name="help_check_now">Sends a location request to Google\'s Find My Device network.  Other Android phones nearby detect the tracker\'s Bluetooth signal and report its position to Google.  This can take a few seconds; the result depends on whether any phone has seen the tracker recently.</string>

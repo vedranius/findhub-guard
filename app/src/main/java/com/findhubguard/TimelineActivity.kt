@@ -84,6 +84,7 @@ class TimelineActivity : AppCompatActivity() {
         }
 
         val preset = intent.getStringExtra("name")
+        info.text = getString(R.string.loading_trackers)
         scope.launch {
             val res = withContext(Dispatchers.IO) { JSONObject(App.py().callAttr("list_trackers").toString()) }
             if (res.optBoolean("ok")) {
@@ -145,6 +146,7 @@ class TimelineActivity : AppCompatActivity() {
         val name = trackerSpinner.selectedItem as? String ?: return
         val (since, until) = periodRange()
         val db = File(filesDir, "findhub_guard.db").absolutePath
+        info.text = getString(R.string.loading_timeline)
         scope.launch {
             val res = withContext(Dispatchers.IO) {
                 JSONObject(App.py().callAttr("timeline", db, name, since, until).toString())

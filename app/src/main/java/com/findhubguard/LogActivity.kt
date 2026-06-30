@@ -32,6 +32,8 @@ class LogActivity : AppCompatActivity() {
         val crash = findViewById<TextView>(R.id.crash)
         val db = File(filesDir, "findhub_guard.db").absolutePath
 
+        overview.text = getString(R.string.loading_overview)
+        log.text = getString(R.string.loading_log)
         scope.launch {
             val ov = withContext(Dispatchers.IO) { JSONObject(App.py().callAttr("overview", db).toString()) }
             overview.text = buildOverview(ov)
