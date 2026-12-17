@@ -3,7 +3,6 @@ name: Build & Release APK
 on:
   push:
     branches: [ main, master ]
-    tags: [ 'v*' ]
   workflow_dispatch:
 
 permissions:
@@ -49,47 +48,37 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Read app version (tag)
+        id: ver
+        run: |
+          VER=$(awk -F"'" '/versionName/ {print $2; exit}' app/build.gradle)
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VER" >> "$GITHUB_OUTPUT"
+          echo "Version: v$VER"
+
       - name: Build release APK (non-debuggable, signed with release key)
         run: gradle :app:assembleRelease --no-daemon --stacktrace
 
       - name: Name the APK
         id: apk
         run: |
-          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
-            OUT="FindHubGuard-${GITHUB_REF_NAME}.apk"
-          else
-            OUT="FindHubGuard-latest.apk"
-          fi
+          OUT="FindHubGuard-${{ steps.ver.outputs.tag }}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$OUT"
           echo "out=$OUT" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FindHubGuard-apk
+          name: FindHubGuard-${{ steps.ver.outputs.tag }}
           path: ${{ steps.apk.outputs.out }}
 
-      - name: Publish / update latest APK release (main)
-        if: startsWith(github.ref, 'refs/heads/main') || startsWith(github.ref, 'refs/heads/master')
+      - name: Publish GitHub Release for this version
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest
-          name: FindHub Guard — latest APK
-          body: |
-            Automatically built APK from the `main` branch (${{ github.sha }}).
-
-            Download **FindHubGuard-latest.apk** below and install it over the existing app (update, data is kept).
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: FindHub Guard ${{ steps.ver.outputs.tag }}
+          body_path: RELEASE_NOTES.md
           files: ${{ steps.apk.outputs.out }}
           make_latest: true
           prerelease: false
           overwrite_files: true
-
-      - name: Create GitHub Release (on version tag)
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          name: FindHub Guard ${{ github.ref_name }}
-          tag_name: ${{ github.ref_name }}
-          body_path: RELEASE_NOTES.md
-          files: ${{ steps.apk.outputs.out }}
-          make_latest: true
