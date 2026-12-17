@@ -62,6 +62,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var lastCheck: TextView
     private lateinit var zoneList: LinearLayout
     private lateinit var liveBtn: Button
+    private lateinit var checkBtn: Button
     private lateinit var prefs: Prefs
 
     private val scope = CoroutineScope(Dispatchers.Main)
@@ -140,7 +141,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.addZone).setOnLongClickListener {
             if (drawMode) { cancelDrawZone(); true } else false
         }
-        findViewById<Button>(R.id.checkNow).setOnClickListener { checkNow() }
+        checkBtn = findViewById(R.id.checkNow)
+        checkBtn.setOnClickListener { checkNow() }
         findViewById<Button>(R.id.ring).setOnClickListener { ring(true) }
         findViewById<Button>(R.id.ring).setOnLongClickListener { ring(false); true }
         findViewById<Button>(R.id.navigate).setOnClickListener { navigate() }
@@ -445,6 +447,9 @@ class MainActivity : AppCompatActivity() {
         val name = selectedTracker() ?: return
         if (checking) return
         checking = true
+        checkBtn.isEnabled = false
+        // Lokacija i njeno točno vrijeme ostaju vidljivi; samo red "Zadnja provjera" pokaže da upit traje.
+        lastCheck.text = getString(R.string.check_running_fmt)
         scope.launch {
             try {
                 val phone = withContext(Dispatchers.IO) { Loc.last(this@MainActivity) }
@@ -456,7 +461,9 @@ class MainActivity : AppCompatActivity() {
                 if (!res.optBoolean("ok")) {
                     val err = res.optString("error")
                     if (err.isNotEmpty()) {
-                        Toast.makeText(this@MainActivity, getString(R.string.check_error_fmt, err), Toast.LENGTH_LONG).show()
+                        val msg = getString(R.string.check_error_fmt, err)
+                        lastCheck.text = msg
+                        Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
                     }
                     renderLocation(name)
                     return@launch
@@ -466,20 +473,36 @@ class MainActivity : AppCompatActivity() {
                         Notifications.notifyEvent(this@MainActivity, evs.getJSONObject(i), prefs)
                 }
                 val lo = res.optJSONObject("locations")?.optJSONObject(name)
+                val st = res.optJSONObject("status")?.optJSONObject(name)
                 val ts = System.currentTimeMillis() / 1000
+                val checkTime = fmtFull.format(Date(ts * 1000))
                 if (lo != null) {
                     val t = lo.optLong("time")
                     val lat = lo.optDouble("lat")
                     val lon = lo.optDouble("lon")
                     val acc = lo.optInt("accuracy")
+                    val stale = lo.optBoolean("stale", false)
                     if (t > 0 && lat.isFinite() && lon.isFinite()) {
-                        showLocated(name, lat, lon, t, acc, !lo.optBoolean("stale", false))
+                        showLocated(name, lat, lon, t, acc, !stale)
                     }
                     prefs.lastCheckTs = ts
-                    renderLastCheck(ts)
+                    lastCheck.text = if (stale)
+                        getString(R.string.last_check_cached_fmt, checkTime)
+                    else getString(R.string.last_check_fmt, checkTime)
                 } else {
                     prefs.lastCheckTs = ts
-                    renderLastCheck(ts)
+                    val reason = st?.optString("reason") ?: ""
+                    val err = st?.optString("error") ?: ""
+                    val msg = when (reason) {
+                        "list_error" -> getString(R.string.check_list_error_fmt, err.ifEmpty { "-" })
+                        "no_tag" -> getString(R.string.check_no_tag)
+                        "locate_error" -> getString(R.string.check_locate_error_fmt, err.ifEmpty { "-" })
+                        "no_report" -> getString(R.string.check_no_report)
+                        "no_coords" -> getString(R.string.check_no_coords)
+                        else -> getString(R.string.check_no_location)
+                    }
+                    lastCheck.text = getString(R.string.last_check_fmt, checkTime) + " · " + msg
+                    Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
                 }
                 renderLocation(name, showDistance = true)
                 if (prefs.pawLinked) {
@@ -490,8 +513,12 @@ class MainActivity : AppCompatActivity() {
                 drawTrail(name)
             } catch (e: Exception) {
                 CrashLog.note(this@MainActivity, "checkNow", e.toString())
+                lastCheck.text = getString(R.string.check_error_fmt, e.localizedMessage ?: e.toString())
+                Toast.makeText(this@MainActivity, getString(R.string.check_error_fmt, e.localizedMessage ?: e.toString()), Toast.LENGTH_LONG).show()
             } finally {
                 checking = false
+                checkBtn.isEnabled = true
+                renderLocation(selectedTracker())
             }
         }
     }

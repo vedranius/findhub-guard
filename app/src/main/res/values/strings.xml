@@ -212,4 +212,12 @@
     <string name="pw_unlink_confirm">Unlink this device from Paw to Paw? Locations will no longer be sent to Paw to Paw.</string>
     <string name="pw_note">After linking, choose in Paw to Paw which Find Hub tags belong to which dog. Only those tags are sent to Paw to Paw.</string>
     <string name="version_update_fmt">v%1$s · check for update</string>
+    <string name="check_running_fmt">Checking… (up to 45 s)</string>
+    <string name="check_no_location">No new location.</string>
+    <string name="check_no_tag">Tag not found on the Google account. Check sign-in and the tracker name in Find Hub.</string>
+    <string name="check_no_report">Google has no newer location for this tag yet (no Android device nearby has seen it or refresh is rate-limited).</string>
+    <string name="check_no_coords">Google returned only an approximate place without coordinates.</string>
+    <string name="check_locate_error_fmt">Google query error: %1$s. Check your sign-in in Account and try again.</string>
+    <string name="check_list_error_fmt">Sign-in / Google device list failed: %1$s. Sign in again in Account.</string>
+    <string name="last_check_cached_fmt">Last check: %1$s · Google has no newer location yet; showing the last known one.</string>
 </resources>

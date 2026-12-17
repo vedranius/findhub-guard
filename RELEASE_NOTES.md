@@ -1,3 +1,17 @@
+# FindHub Guard v1.5.1-Mimo
+
+## Fixed: "Check now" gave no feedback when Google returned no location
+- Clicking **Check now** now keeps the last location/time visible, disables the button, shows "Checking… (up to 45 s)" in the Last check line and reports the real result via toast and the Last check line:
+  - Google has no newer location for this tag yet (network hasn't seen it / refresh rate-limited),
+  - tag not found on the Google account,
+  - Google returned only an approximate place without coordinates,
+  - Google query / sign-in error (message shown, sign in again in Account).
+- Tracker lookup now also falls back to the stored device id (`canonic_id`) when the Google device list is temporarily unavailable.
+- Locate timeout increased to 45 s (wake lock 180 s for background cycles).
+- If only a cached location is available, the screen shows the exact last real update time and explains that Google has no newer location yet.
+
+---
+
 # FindHub Guard v1.5.0-Mimo
 
 ## New: Direct Paw to Paw connection

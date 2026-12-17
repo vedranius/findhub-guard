@@ -212,4 +212,12 @@
     <string name="pw_unlink_confirm">Odspojiti ovaj uređaj od Paw to Pawa? Lokacije se više neće slati u Paw to Paw.</string>
     <string name="pw_note">Nakon povezivanja u Paw to Pawu odabereš koji Find Hub tagovi pripadaju kojem psu. Samo se ti tagovi šalju u Paw to Paw.</string>
     <string name="version_update_fmt">v%1$s · provjeri ažuriranje</string>
+    <string name="check_running_fmt">Provjera u tijeku… (do 45 s)</string>
+    <string name="check_no_location">Nema nove lokacije.</string>
+    <string name="check_no_tag">Tag nije nađen na Google računu. Provjeri prijavu i naziv trackera u Find Hubu.</string>
+    <string name="check_no_report">Google još nema noviju lokaciju za ovaj tag (nijedan Android mobitel u blizini ga još nije vidio ili je osvježavanje ograničeno).</string>
+    <string name="check_no_coords">Google je vratio samo približno mjesto bez koordinata.</string>
+    <string name="check_locate_error_fmt">Greška pri upitu Googlea: %1$s. Provjeri prijavu u Računu i pokušaj ponovno.</string>
+    <string name="check_list_error_fmt">Prijava / popis uređaja s Googlea nije uspio: %1$s. Prijavi se ponovno u Računu.</string>
+    <string name="last_check_cached_fmt">Zadnja provjera: %1$s · Google još nema noviju lokaciju; prikazana je zadnja poznata.</string>
 </resources>

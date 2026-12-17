@@ -49,7 +49,7 @@ class MonitorService : Service() {
         while (scope.isActive) {
             val wl = pm.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "fhg:check")
             try {
-                wl.acquire(90_000)
+                wl.acquire(180_000)
                 val db = File(applicationContext.filesDir, "findhub_guard.db").absolutePath
                 val phone = Loc.last(applicationContext)
                 if (prefs.pawLinked) {

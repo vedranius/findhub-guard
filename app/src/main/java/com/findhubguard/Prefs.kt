@@ -126,7 +126,7 @@ class Prefs(ctx: Context) {
         if (forceName != null && !added.contains(forceName)) addTracker(forceName)
         return JSONObject().apply {
             put("db_path", dbPath)
-            put("locate_timeout_seconds", 30)
+            put("locate_timeout_seconds", 45)
             put("alert_cooldown_seconds", cooldownSeconds)
             put("trackers", trackers)
             put("email", emailJson())

@@ -192,43 +192,66 @@ def run_check(config_json: str) -> str:
         # Listing devices can fail offline / on flaky auth. Don't abort the
         # whole cycle: fall back to last-known locations so geofence/leash
         # still alert even when we can't reach Google this minute.
+        list_error = ""
         try:
             with _GFMT_LOCK:
                 name_to_id = dict(finder.list_trackers())
         except Exception as exc:  # noqa: BLE001
             name_to_id = {}
+            list_error = f"{type(exc).__name__}: {exc}"
         events = []
         locations = {}
+        status = {}
 
         for t in cfg.get("trackers", []):
             name = t["name"]
             if only and name != only:
                 continue
             zones = t.get("zones") or []
-            cid = name_to_id.get(name)
+            stored_tr = store.get_tracker(name) or {}
+            # Ako popis uređaja trenutno ne radi, može se koristiti spremljeni canonic_id.
+            cid = name_to_id.get(name) or stored_tr.get("canonic_id") or None
             if cid:
                 store.set_canonic_id(name, cid)
 
             fix = None
+            locate_error = ""
+            fixes = None
             if cid:
                 try:
                     with _GFMT_LOCK:
                         fixes = finder.locate(cid, name, timeout_s=timeout)
                     fix = finder.newest_coord_fix(fixes)
-                except Exception:  # noqa: BLE001
+                except Exception as exc:  # noqa: BLE001
+                    locate_error = f"{type(exc).__name__}: {exc}"
                     fix = None
             stale = False
+            reason = ""
             if fix is None:
                 # Fresh locate failed/unavailable (rate-limit, offline, or no
                 # device id this cycle). Fall back to the last-known location
                 # so EVERY tracker is still evaluated and can alert this cycle.
                 tr = store.get_tracker(name)
                 if not tr or tr.get("last_lat") is None:
+                    if not cid:
+                        reason = "list_error" if list_error else "no_tag"
+                    elif locate_error:
+                        reason = "locate_error"
+                    elif fixes is not None and len(fixes) == 0:
+                        reason = "no_report"
+                    else:
+                        reason = "no_coords"
+                    status[name] = {"reason": reason, "error": locate_error or list_error,
+                                    "list_error": list_error, "has_id": bool(cid),
+                                    "checked": int(time.time())}
                     continue
                 fix = finder.LocationFix(tr["last_lat"], tr["last_lon"],
                                          int(tr.get("last_time") or 0),
                                          float(tr.get("last_accuracy") or 0.0), False, "")
                 stale = True
+                reason = "cached"
+            else:
+                reason = "fresh"
             if not stale:
                 store.update_location(name, fix.lat, fix.lon, fix.time, fix.accuracy)
                 store.add_event(name, "ping", "", "", fix.lat, fix.lon, 0, "Provjera")
@@ -237,7 +260,10 @@ def run_check(config_json: str) -> str:
             cid_str = cid or saved_tr.get("canonic_id") or ""
             locations[name] = {"lat": fix.lat, "lon": fix.lon, "time": fix.time,
                                "accuracy": round(fix.accuracy), "stale": stale,
-                               "id": cid_str, "name": name}
+                               "id": cid_str, "name": name, "reason": reason,
+                               "error": locate_error or list_error}
+            status[name] = {"reason": reason, "error": locate_error or list_error,
+                            "checked": int(time.time())}
             now = int(time.time())
 
             # ---------------- zones (state-based) ----------------
@@ -296,7 +322,8 @@ def run_check(config_json: str) -> str:
                 else:
                     store.set_zone_state(name, "__leash__", False, last_alert)
 
-        return json.dumps({"ok": True, "events": events, "locations": locations})
+        return json.dumps({"ok": True, "events": events, "locations": locations,
+                           "status": status, "list_error": list_error})
     except Exception as exc:  # noqa: BLE001
         return json.dumps({"ok": False, "error": f"{exc}", "trace": traceback.format_exc()})
 
