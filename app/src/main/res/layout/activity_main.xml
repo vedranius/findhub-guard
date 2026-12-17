@@ -285,6 +285,16 @@
                     app:icon="@drawable/ic_link"
                     app:iconGravity="textStart" />
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/findHubBtn"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/open_findhub_btn"
+                    app:icon="@drawable/ic_findhub"
+                    app:iconGravity="textStart" />
+
                 <!-- Zones card -->
                 <com.google.android.material.card.MaterialCardView
                     style="@style/FHG.Card"

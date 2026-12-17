@@ -1,3 +1,15 @@
+# FindHub Guard v1.5.2-Mimo
+
+## New: Open in Find Hub
+- New button **Open in Find Hub** on the main screen opens the Google Find Hub app on the same phone and Google account (falls back to the Find Hub web page if the app is not installed). Also available in Paw to Paw on the FindHub Guard card.
+
+## New: Mirror Find Hub notifications to Paw to Paw
+- Optional **Find Hub notifications** section on the Paw to Paw screen of FindHub Guard: open notification access settings and enable FindHub Guard.
+- Alerts posted by the Google Find Hub app (for example, a tag left behind or seen) are read with a NotificationListenerService, queued offline, and shown in Paw to Paw on the FindHub Guard card as "Find Hub notifications".
+- Only notification title and text are forwarded (never location data from the notification); locations still come directly from the Google network through the bridge.
+
+---
+
 # FindHub Guard v1.5.1-Mimo
 
 ## Fixed: "Check now" gave no feedback when Google returned no location

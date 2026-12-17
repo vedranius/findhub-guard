@@ -28,6 +28,8 @@ class PawToPawActivity : AppCompatActivity() {
     private lateinit var pwLastSync: TextView
     private lateinit var pwSelected: TextView
     private lateinit var pwError: TextView
+    private lateinit var notifStatus: TextView
+    private lateinit var notifBtn: MaterialButton
     private val fmt = SimpleDateFormat("dd.MM.yyyy. HH:mm:ss", Locale.getDefault())
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,10 +45,13 @@ class PawToPawActivity : AppCompatActivity() {
         pwLastSync = findViewById(R.id.pwLastSync)
         pwSelected = findViewById(R.id.pwSelected)
         pwError = findViewById(R.id.pwError)
+        notifStatus = findViewById(R.id.notifStatus)
+        notifBtn = findViewById(R.id.notifBtn)
         baseEt.setText(prefs.pawBase)
         pairBtn.setOnClickListener { link() }
         findViewById<MaterialButton>(R.id.refreshBtn).setOnClickListener { refreshNow() }
         findViewById<MaterialButton>(R.id.unpairBtn).setOnClickListener { confirmUnpair() }
+        notifBtn.setOnClickListener { FindHubNotificationService.openSettings(this) }
         render()
     }
 
@@ -65,6 +70,9 @@ class PawToPawActivity : AppCompatActivity() {
         val linked = prefs.pawLinked
         pairBox.visibility = if (linked) View.GONE else View.VISIBLE
         linkedBox.visibility = if (linked) View.VISIBLE else View.GONE
+        val notifOn = FindHubNotificationService.isEnabled(this)
+        notifStatus.text = getString(if (notifOn) R.string.notif_access_on else R.string.notif_access_off)
+        notifBtn.text = getString(if (notifOn) R.string.notif_access_open else R.string.notif_access_btn)
         if (!linked) return
         pwStatus.text = getString(R.string.pw_connected_fmt, prefs.pawBase)
         pwLastSync.text = if (prefs.pawLastSync > 0)

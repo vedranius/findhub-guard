@@ -220,4 +220,11 @@
     <string name="check_locate_error_fmt">Greška pri upitu Googlea: %1$s. Provjeri prijavu u Računu i pokušaj ponovno.</string>
     <string name="check_list_error_fmt">Prijava / popis uređaja s Googlea nije uspio: %1$s. Prijavi se ponovno u Računu.</string>
     <string name="last_check_cached_fmt">Zadnja provjera: %1$s · Google još nema noviju lokaciju; prikazana je zadnja poznata.</string>
+    <string name="open_findhub_btn">Otvori u Find Hubu</string>
+    <string name="open_findhub_error">Find Hub nije instaliran i web verzija se nije mogla otvoriti.</string>
+    <string name="notif_access_on">Find Hub obavijesti: uključeno (preslikavaju se u Paw to Paw)</string>
+    <string name="notif_access_off">Find Hub obavijesti: isključeno</string>
+    <string name="notif_access_btn">Uključi Find Hub obavijesti</string>
+    <string name="notif_access_open">Postavke pristupa obavijestima</string>
+    <string name="notif_access_hint">Dopusti FindHub Guardu čitanje obavijesti Google Find Huba kako bi se upozorenja o tagu (npr. oznaka je ostavljena) prikazala i u Paw to Pawu. Kućanstvu se šalju samo naslov i tekst obavijesti.</string>
 </resources>

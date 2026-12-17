@@ -178,6 +178,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.pawBtn).setOnClickListener {
             startActivity(Intent(this, PawToPawActivity::class.java))
         }
+        findViewById<Button>(R.id.findHubBtn).setOnClickListener { openFindHub() }
         renderLocation(null)
         renderLastCheck(prefs.lastCheckTs)
 
@@ -728,6 +729,24 @@ class MainActivity : AppCompatActivity() {
     private fun openSettings() {
         val name = selectedTracker() ?: return
         startActivity(Intent(this, TrackerSettingsActivity::class.java).putExtra("name", name))
+    }
+
+    /** Otvori Google Find Hub aplikaciju na istom racunu (ili web Find Hub ako aplikacija nije instalirana). */
+    private fun openFindHub() {
+        val pkg = "com.google.android.apps.adm"
+        val launch = packageManager.getLaunchIntentForPackage(pkg)
+        if (launch != null) {
+            try { launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(launch); return } catch (_: Exception) {}
+        }
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/android/find")).setPackage(pkg))
+            return
+        } catch (_: Exception) {}
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/android/find")))
+        } catch (_: Exception) {
+            Toast.makeText(this, getString(R.string.open_findhub_error), Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun doSearch() {

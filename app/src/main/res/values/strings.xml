@@ -220,4 +220,11 @@
     <string name="check_locate_error_fmt">Google query error: %1$s. Check your sign-in in Account and try again.</string>
     <string name="check_list_error_fmt">Sign-in / Google device list failed: %1$s. Sign in again in Account.</string>
     <string name="last_check_cached_fmt">Last check: %1$s · Google has no newer location yet; showing the last known one.</string>
+    <string name="open_findhub_btn">Open in Find Hub</string>
+    <string name="open_findhub_error">Find Hub is not installed and the web version could not be opened.</string>
+    <string name="notif_access_on">Find Hub notifications: on (mirrored to Paw to Paw)</string>
+    <string name="notif_access_off">Find Hub notifications: off</string>
+    <string name="notif_access_btn">Turn on Find Hub notifications</string>
+    <string name="notif_access_open">Notification access settings</string>
+    <string name="notif_access_hint">Allow FindHub Guard to read Google Find Hub notifications so tag alerts (for example, tag left behind) are also shown in Paw to Paw. Only the notification title and text are sent to your household.</string>
 </resources>

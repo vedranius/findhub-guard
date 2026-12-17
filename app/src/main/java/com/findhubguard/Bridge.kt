@@ -100,6 +100,7 @@ object Bridge {
         p.pawLastError = ""
         p.pawLastFix = JSONObject()
         p.pawPending = JSONArray()
+        p.pawNotifPending = JSONArray()
     }
 
     private fun selectedFrom(j: JSONObject): Set<String> {
@@ -204,19 +205,58 @@ object Bridge {
         val prefs = Prefs(ctx)
         if (!prefs.pawLinked) return
         val pending = prefs.pawPending
+        if (pending.length() > 0) {
+            val chunk = JSONArray()
+            for (i in 0 until minOf(pending.length(), 100)) chunk.put(pending.get(i))
+            try {
+                val j = request(ctx, "POST", "/api/track/findhub/ingest", JSONObject().put("fixes", chunk))
+                if (j.optBoolean("ok")) {
+                    val rest = JSONArray()
+                    for (i in chunk.length() until pending.length()) rest.put(pending.get(i))
+                    prefs.pawPending = rest
+                    prefs.pawLastSync = System.currentTimeMillis()
+                    prefs.pawLastError = ""
+                } else {
+                    prefs.pawLastError = j.optString("error", "Greška")
+                }
+            } catch (e: Exception) {
+                prefs.pawLastError = e.localizedMessage ?: "Mrežna greška"
+            }
+        }
+        flushNotifications(ctx)
+    }
+
+    /** Dodaj preslikanu Find Hub obavijest u red (bez duplikata u kratkom vremenu). */
+    fun queueNotification(ctx: Context, title: String, body: String, timeMs: Long) {
+        val prefs = Prefs(ctx)
+        if (!prefs.pawLinked) return
+        val pending = prefs.pawNotifPending
+        for (i in 0 until pending.length()) {
+            val o = pending.optJSONObject(i) ?: continue
+            if (o.optString("title") == title && o.optString("body") == body && kotlin.math.abs(o.optLong("t") - timeMs) < 2500) return
+        }
+        pending.put(JSONObject().apply { put("t", timeMs); put("title", title); put("body", body) })
+        val trimmed = JSONArray()
+        val start = maxOf(0, pending.length() - 30)
+        for (i in start until pending.length()) trimmed.put(pending.get(i))
+        prefs.pawNotifPending = trimmed
+    }
+
+    /** Posalji preslikane Find Hub obavijesti u Paw to Paw. */
+    fun flushNotifications(ctx: Context) {
+        val prefs = Prefs(ctx)
+        if (!prefs.pawLinked) return
+        val pending = prefs.pawNotifPending
         if (pending.length() == 0) return
         val chunk = JSONArray()
-        for (i in 0 until minOf(pending.length(), 100)) chunk.put(pending.get(i))
+        for (i in 0 until minOf(pending.length(), 10)) chunk.put(pending.get(i))
         try {
-            val j = request(ctx, "POST", "/api/track/findhub/ingest", JSONObject().put("fixes", chunk))
-            if (!j.optBoolean("ok")) { prefs.pawLastError = j.optString("error", "Greška"); return }
+            val j = request(ctx, "POST", "/api/track/findhub/notif", JSONObject().put("events", chunk))
+            if (!j.optBoolean("ok")) return
             val rest = JSONArray()
             for (i in chunk.length() until pending.length()) rest.put(pending.get(i))
-            prefs.pawPending = rest
+            prefs.pawNotifPending = rest
             prefs.pawLastSync = System.currentTimeMillis()
-            prefs.pawLastError = ""
-        } catch (e: Exception) {
-            prefs.pawLastError = e.localizedMessage ?: "Mrežna greška"
-        }
+        } catch (_: Exception) {}
     }
 }

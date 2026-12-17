@@ -55,6 +55,10 @@ class Prefs(ctx: Context) {
     var pawPending: JSONArray
         get() = JSONArray(sp.getString("pawPending", "[]") ?: "[]")
         set(v) = sp.edit().putString("pawPending", v.toString()).apply()
+    // neposlane Find Hub obavijesti (JSONArray)
+    var pawNotifPending: JSONArray
+        get() = JSONArray(sp.getString("pawNotifPending", "[]") ?: "[]")
+        set(v) = sp.edit().putString("pawNotifPending", v.toString()).apply()
     var pawPairedAt: Long
         get() = sp.getLong("pawPairedAt", 0L)
         set(v) = sp.edit().putLong("pawPairedAt", v).apply()
