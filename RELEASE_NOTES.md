@@ -1,3 +1,12 @@
+# FindHub Guard v1.5.3-Mimo
+
+## Release build (non-debuggable) to avoid Play Protect "App blocked"
+- CI now builds `assembleRelease` instead of `assembleDebug`: the APK is no longer debuggable, is signed with the release key (`signingConfigs.stable`) and is the proper APK for installing/updating.
+- Features are identical to v1.5.2 (Paw to Paw bridge, exact last location time, Open in Find Hub, mirrored Find Hub notifications, redesign).
+- If Samsung Auto Blocker or Google Play Protect still shows "App blocked" for any sideloaded APK: allow install from this source / Auto Blocker off momentarily or Play Protect "Install anyway"; see app instructions.
+
+---
+
 # FindHub Guard v1.5.2-Mimo
 
 ## New: Open in Find Hub
