@@ -35,9 +35,9 @@
     </style>
 
     <style name="FHG.Card" parent="Widget.Material3.CardView.Filled">
-        <item name="cardCornerRadius">18dp</item>
-        <item name="cardElevation">0dp</item>
-        <item name="contentPadding">14dp</item>
+        <item name="cardCornerRadius">20dp</item>
+        <item name="cardElevation">1dp</item>
+        <item name="contentPadding">16dp</item>
     </style>
 
     <style name="FHG.SectionTitle" parent="TextAppearance.Material3.TitleSmall">
@@ -48,14 +48,15 @@
     </style>
     <style name="FHG.Action" parent="Widget.Material3.Button.TonalButton">
         <item name="iconGravity">top</item>
-        <item name="iconPadding">0dp</item>
-        <item name="iconSize">22dp</item>
-        <item name="android:textSize">11sp</item>
+        <item name="iconPadding">2dp</item>
+        <item name="iconSize">23dp</item>
+        <item name="android:textSize">12sp</item>
         <item name="android:maxLines">1</item>
         <item name="android:insetTop">2dp</item>
         <item name="android:insetBottom">2dp</item>
-        <item name="android:minHeight">64dp</item>
+        <item name="android:minHeight">62dp</item>
         <item name="android:paddingTop">8dp</item>
         <item name="android:paddingBottom">8dp</item>
+        <item name="cornerRadius">18dp</item>
     </style>
 </resources>

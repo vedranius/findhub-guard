@@ -25,12 +25,19 @@ class CheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
             if (now - prefs.lastCheckTs < 13 * 60) return@withContext Result.success()
             val dbPath = File(applicationContext.filesDir, "findhub_guard.db").absolutePath
             val phone = Loc.last(applicationContext)
-            val cfg = prefs.buildCheckConfig(dbPath, phone?.first, phone?.second)
+            if (prefs.pawLinked) {
+                try { Bridge.ensureFresh(applicationContext) } catch (_: Exception) {}
+            }
+            val extra = if (prefs.pawLinked) prefs.pawSelected else emptySet<String>()
+            val cfg = prefs.buildCheckConfig(dbPath, phone?.first, phone?.second, extraNames = extra)
             val res = JSONObject(App.py().callAttr("run_check", cfg.toString()).toString())
             if (res.optBoolean("ok")) {
                 val events = res.getJSONArray("events")
                 for (i in 0 until events.length())
                     Notifications.notifyEvent(applicationContext, events.getJSONObject(i), prefs)
+            }
+            if (prefs.pawLinked) {
+                try { Bridge.pushLocations(applicationContext, res.optJSONObject("locations")) } catch (_: Exception) {}
             }
             prefs.lastCheckTs = System.currentTimeMillis() / 1000
             Result.success()

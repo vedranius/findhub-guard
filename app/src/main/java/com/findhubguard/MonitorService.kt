@@ -52,7 +52,11 @@ class MonitorService : Service() {
                 wl.acquire(90_000)
                 val db = File(applicationContext.filesDir, "findhub_guard.db").absolutePath
                 val phone = Loc.last(applicationContext)
-                val cfg = prefs.buildCheckConfig(db, phone?.first, phone?.second)
+                if (prefs.pawLinked) {
+                    try { Bridge.ensureFresh(applicationContext) } catch (_: Exception) {}
+                }
+                val extra = if (prefs.pawLinked) prefs.pawSelected else emptySet<String>()
+                val cfg = prefs.buildCheckConfig(db, phone?.first, phone?.second, extraNames = extra)
                 val res = JSONObject(App.py().callAttr("run_check", cfg.toString()).toString())
                 if (res.optBoolean("ok")) {
                     val events = res.getJSONArray("events")
@@ -61,6 +65,9 @@ class MonitorService : Service() {
                 } else {
                     CrashLog.note(applicationContext, "service-run_check",
                         res.optString("error") + "\n" + res.optString("trace"))
+                }
+                if (prefs.pawLinked) {
+                    try { Bridge.pushLocations(applicationContext, res.optJSONObject("locations")) } catch (_: Exception) {}
                 }
                 prefs.lastCheckTs = System.currentTimeMillis() / 1000
             } catch (e: Exception) {

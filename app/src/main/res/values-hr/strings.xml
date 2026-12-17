@@ -177,4 +177,39 @@
     <string name="icon_custom">Prilagođena fotografija</string>
     <string name="pick_icon">Odaberi ikonu</string>
     <string name="icon_picker_title">Odaberi ikonu trackera</string>
+
+    <!-- Točno vrijeme zadnje stvarne lokacije -->
+    <string name="loc_updated_fmt">Lokacija zadnji put ažurirana: %1$s</string>
+    <string name="loc_none_title">Još nema zabilježene lokacije</string>
+    <string name="loc_none_sub">Prva lokacija pojavit će se kada se tracker javi Googleu.</string>
+    <string name="coord_fmt">%1$.5f, %2$.5f · ±%3$d m</string>
+    <string name="last_check_fmt">Zadnja provjera: %1$s</string>
+    <string name="check_error_fmt">Greška provjere: %1$s</string>
+    <string name="age_now">upravo</string>
+    <string name="age_min_fmt">prije %1$d min</string>
+    <string name="age_hm_fmt">prije %1$d h %2$d min</string>
+    <string name="age_dhm_fmt">prije %1$d d %2$d h</string>
+
+    <!-- Paw to Paw bridge -->
+    <string name="paw_btn">Paw to Paw</string>
+    <string name="paw_btn_linked">Paw to Paw · povezano</string>
+    <string name="pw_title">Paw to Paw</string>
+    <string name="pw_intro">Poveži FindHub Guard s kućanstvom u Paw to Pawu. U Paw to Pawu otvori Praćenje → Poveži FindHub Guard i upiši kod ovdje. FindHub Guard nastavlja raditi u pozadini i šalje lokacije tagova koje dodijeliš psima; Google račun i ključevi ostaju samo na ovom uređaju.</string>
+    <string name="pw_code_hint">Kod iz Paw to Pawa</string>
+    <string name="pw_base_hint">Adresa Paw to Pawa (https://paw-to-paw.com)</string>
+    <string name="pw_link_btn">Poveži</string>
+    <string name="pw_connected_fmt">Povezano s Paw to Pawom (%1$s)</string>
+    <string name="pw_unlink_btn">Odspoji</string>
+    <string name="pw_refresh_btn">Osvježi sada</string>
+    <string name="pw_last_sync_fmt">Zadnja sinkronizacija: %1$s</string>
+    <string name="pw_last_sync_never">Još nije sinkronizirano</string>
+    <string name="pw_selected_fmt">Odabrano tagova u Paw to Pawu: %1$d</string>
+    <string name="pw_error_fmt">Zadnja greška: %1$s</string>
+    <string name="pw_code_missing">Unesi kod iz Paw to Pawa</string>
+    <string name="pw_link_error">Povezivanje nije uspjelo</string>
+    <string name="pw_linked">Povezano</string>
+    <string name="pw_unlinked">Odspojeno</string>
+    <string name="pw_unlink_confirm">Odspojiti ovaj uređaj od Paw to Pawa? Lokacije se više neće slati u Paw to Paw.</string>
+    <string name="pw_note">Nakon povezivanja u Paw to Pawu odabereš koji Find Hub tagovi pripadaju kojem psu. Samo se ti tagovi šalju u Paw to Paw.</string>
+    <string name="version_update_fmt">v%1$s · provjeri ažuriranje</string>
 </resources>

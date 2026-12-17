@@ -27,7 +27,9 @@ import androidx.core.os.LocaleListCompat
 import androidx.core.app.ActivityCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -55,6 +57,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var radiusLabel: TextView
     private lateinit var intervalLabel: TextView
     private lateinit var info: TextView
+    private lateinit var locUpdated: TextView
+    private lateinit var locAge: TextView
+    private lateinit var lastCheck: TextView
     private lateinit var zoneList: LinearLayout
     private lateinit var liveBtn: Button
     private lateinit var prefs: Prefs
@@ -71,7 +76,11 @@ class MainActivity : AppCompatActivity() {
     private var drawMode = false
     private val drawPts = mutableListOf<GeoPoint>()
     private var drawLine: Polyline? = null
-    private val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+    private val fmtFull = SimpleDateFormat("dd.MM.yyyy. HH:mm:ss", Locale.getDefault())
+    private val lastTime = HashMap<String, Long>()
+    private val lastAcc = HashMap<String, Int>()
+    private var statusJob: Job? = null
+    private var checking = false
 
     private fun db() = File(filesDir, "findhub_guard.db").absolutePath
 
@@ -110,6 +119,9 @@ class MainActivity : AppCompatActivity() {
         radiusLabel = findViewById(R.id.radiusLabel)
         intervalLabel = findViewById(R.id.intervalLabel)
         info = findViewById(R.id.info)
+        locUpdated = findViewById(R.id.locUpdated)
+        locAge = findViewById(R.id.locAge)
+        lastCheck = findViewById(R.id.lastCheck)
         zoneList = findViewById(R.id.zoneList)
         liveBtn = findViewById(R.id.live)
 
@@ -149,7 +161,11 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.monitor).setOnClickListener { toggleMonitor() }
         if (prefs.monitoring) MonitorService.start(this)
         updateMonitorLabel()
-        findViewById<TextView>(R.id.version).text = "v" + BuildConfig.VERSION_NAME
+        val ver = findViewById<TextView>(R.id.version)
+        ver.text = getString(R.string.version_update_fmt, BuildConfig.VERSION_NAME)
+        ver.setOnClickListener {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/vedranius/findhub-guard/releases/latest")))
+        }
         findViewById<Button>(R.id.lang).setOnClickListener { pickLanguage() }
         findViewById<Button>(R.id.help).setOnClickListener {
             startActivity(Intent(this, HelpActivity::class.java))
@@ -157,6 +173,11 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.account).setOnClickListener {
             startActivity(Intent(this, AccountActivity::class.java))
         }
+        findViewById<Button>(R.id.pawBtn).setOnClickListener {
+            startActivity(Intent(this, PawToPawActivity::class.java))
+        }
+        renderLocation(null)
+        renderLastCheck(prefs.lastCheckTs)
 
         loadTrackers()
     }
@@ -349,15 +370,16 @@ class MainActivity : AppCompatActivity() {
 
     // ------------------------------------------------------------- trackers
     private fun loadTrackers() {
-        info.text = getString(R.string.loading_trackers)
+        loadStoredLocations()
         scope.launch {
             val res = withContext(Dispatchers.IO) {
-                JSONObject(App.py().callAttr("list_trackers").toString())
+                try { JSONObject(App.py().callAttr("list_trackers").toString()) }
+                catch (e: Exception) { JSONObject().put("ok", false).put("error", e.toString()) }
             }
             if (!res.optBoolean("ok")) {
-                info.text = getString(R.string.tracker_error, res.optString("error"))
-                Toast.makeText(this@MainActivity,
-                    getString(R.string.tracker_error, res.optString("error")), Toast.LENGTH_LONG).show()
+                val err = res.optString("error")
+                lastCheck.text = getString(R.string.check_error_fmt, err)
+                Toast.makeText(this@MainActivity, getString(R.string.tracker_error, err), Toast.LENGTH_LONG).show()
                 return@launch
             }
             val arr = res.getJSONArray("trackers")
@@ -395,9 +417,10 @@ class MainActivity : AppCompatActivity() {
         drawZones(); refreshZoneList()
         locatedMarker?.let { map.overlays.remove(it); locatedMarker = null }
         trail?.let { map.overlays.remove(it); trail = null }
-        val p = lastLocated[name]
-        info.text = if (p != null) "${p.latitude}, ${p.longitude}" else getString(R.string.no_location_yet)
+        renderLocation(name)
+        updateMarker(name, false)
         if (workingZones.length() > 0) {
+            /* center on first zone */
             val z = workingZones.getJSONObject(0)
             if (z.has("lat") && z.has("lon")) {
                 map.controller.setCenter(GeoPoint(z.getDouble("lat"), z.getDouble("lon")))
@@ -416,30 +439,60 @@ class MainActivity : AppCompatActivity() {
         (spinner.selectedItem as? String) ?: trackerNames.firstOrNull()
 
     // --------------------------------------------------------------- locate
+    /* Provjera radi u pozadini i ne prepisuje prikaz lokacije nikakvim "tražim/pokušavam" tekstom.
+       Prikaz uvijek ostaje: stvarna zadnja lokacija + točno vrijeme kad ju je Google zadnji put ažurirao. */
     private fun checkNow() {
         val name = selectedTracker() ?: return
-        info.text = getString(R.string.locating)
+        if (checking) return
+        checking = true
         scope.launch {
-            val phone = withContext(Dispatchers.IO) { Loc.last(this@MainActivity) }
-            val cfg = prefs.buildCheckConfig(db(), phone?.first, phone?.second, name, name)
-            val res = withContext(Dispatchers.IO) {
-                JSONObject(App.py().callAttr("run_check", cfg.toString()).toString())
+            try {
+                val phone = withContext(Dispatchers.IO) { Loc.last(this@MainActivity) }
+                val extra = if (prefs.pawLinked) prefs.pawSelected else emptySet<String>()
+                val cfg = prefs.buildCheckConfig(db(), phone?.first, phone?.second, name, name, extraNames = extra)
+                val res = withContext(Dispatchers.IO) {
+                    JSONObject(App.py().callAttr("run_check", cfg.toString()).toString())
+                }
+                if (!res.optBoolean("ok")) {
+                    val err = res.optString("error")
+                    if (err.isNotEmpty()) {
+                        Toast.makeText(this@MainActivity, getString(R.string.check_error_fmt, err), Toast.LENGTH_LONG).show()
+                    }
+                    renderLocation(name)
+                    return@launch
+                }
+                res.optJSONArray("events")?.let { evs ->
+                    for (i in 0 until evs.length())
+                        Notifications.notifyEvent(this@MainActivity, evs.getJSONObject(i), prefs)
+                }
+                val lo = res.optJSONObject("locations")?.optJSONObject(name)
+                val ts = System.currentTimeMillis() / 1000
+                if (lo != null) {
+                    val t = lo.optLong("time")
+                    val lat = lo.optDouble("lat")
+                    val lon = lo.optDouble("lon")
+                    val acc = lo.optInt("accuracy")
+                    if (t > 0 && lat.isFinite() && lon.isFinite()) {
+                        showLocated(name, lat, lon, t, acc, !lo.optBoolean("stale", false))
+                    }
+                    prefs.lastCheckTs = ts
+                    renderLastCheck(ts)
+                } else {
+                    prefs.lastCheckTs = ts
+                    renderLastCheck(ts)
+                }
+                renderLocation(name, showDistance = true)
+                if (prefs.pawLinked) {
+                    withContext(Dispatchers.IO) {
+                        try { Bridge.pushLocations(applicationContext, res.optJSONObject("locations")) } catch (_: Exception) {}
+                    }
+                }
+                drawTrail(name)
+            } catch (e: Exception) {
+                CrashLog.note(this@MainActivity, "checkNow", e.toString())
+            } finally {
+                checking = false
             }
-            if (!res.optBoolean("ok")) { info.text = getString(R.string.login_error, res.optString("error")); return@launch }
-            res.optJSONArray("events")?.let { evs ->
-                for (i in 0 until evs.length())
-                    Notifications.notifyEvent(this@MainActivity, evs.getJSONObject(i), prefs)
-            }
-            val lo = res.optJSONObject("locations")?.optJSONObject(name)
-            if (lo == null) { info.text = getString(R.string.not_found); return@launch }
-            showLocated(name, lo.getDouble("lat"), lo.getDouble("lon"), lo.getLong("time"), lo.optInt("accuracy"))
-            if (phone != null) {
-                val d = haversineM(phone.first, phone.second, lo.getDouble("lat"), lo.getDouble("lon"))
-                val ds = if (d >= 1000) String.format(Locale.US, "%.1f km", d / 1000.0)
-                         else String.format(Locale.US, "%.0f m", d)
-                info.append(getString(R.string.distance_fmt, ds))
-            }
-            drawTrail(name)
         }
     }
 
@@ -453,10 +506,17 @@ class MainActivity : AppCompatActivity() {
             }.show()
     }
 
-    private fun showLocated(name: String, lat: Double, lon: Double, time: Long, acc: Int) {
+    private fun showLocated(name: String, lat: Double, lon: Double, time: Long, acc: Int, animate: Boolean) {
         if (isFinishing || isDestroyed) return
-        val p = GeoPoint(lat, lon)
-        lastLocated[name] = p
+        lastLocated[name] = GeoPoint(lat, lon)
+        lastTime[name] = time
+        lastAcc[name] = acc
+        updateMarker(name, animate)
+        renderLocation(name)
+    }
+
+    private fun updateMarker(name: String, animate: Boolean) {
+        val p = lastLocated[name] ?: return
         try {
             if (locatedMarker == null) {
                 if (map.repository == null) return   // map not fully initialised yet
@@ -464,12 +524,108 @@ class MainActivity : AppCompatActivity() {
             }
             locatedMarker!!.position = p
             locatedMarker!!.title = name
-            map.controller.animateTo(p)
+            if (animate) map.controller.animateTo(p)
             map.invalidate()
         } catch (e: Exception) {
             CrashLog.note(this, "showLocated", e.toString())
         }
-        info.text = getString(R.string.last_ping_fmt, fmt.format(Date(time * 1000)), acc, lat, lon)
+    }
+
+    private fun relativeAge(timeSec: Long): String {
+        val diff = (System.currentTimeMillis() / 1000 - timeSec).coerceAtLeast(0)
+        return when {
+            diff < 60 -> getString(R.string.age_now)
+            diff < 3600 -> getString(R.string.age_min_fmt, (diff / 60).toInt())
+            diff < 86400 -> getString(R.string.age_hm_fmt, (diff / 3600).toInt(), ((diff % 3600) / 60).toInt())
+            else -> getString(R.string.age_dhm_fmt, (diff / 86400).toInt(), ((diff % 86400) / 3600).toInt())
+        }
+    }
+
+    private fun renderLocation(name: String?, showDistance: Boolean = false) {
+        val n = name ?: selectedTracker()
+        val p = if (n != null) lastLocated[n] else null
+        val t = if (n != null) lastTime[n] else null
+        if (n != null && p != null && t != null && t > 0) {
+            locUpdated.text = getString(R.string.loc_updated_fmt, fmtFull.format(Date(t * 1000)))
+            locAge.text = relativeAge(t)
+            val acc = lastAcc[n] ?: 0
+            var line = getString(R.string.coord_fmt, p.latitude, p.longitude, acc)
+            if (showDistance) {
+                val phone = Loc.last(this)
+                if (phone != null) {
+                    val d = haversineM(phone.first, phone.second, p.latitude, p.longitude)
+                    val ds = if (d >= 1000) String.format(Locale.US, "%.1f km", d / 1000.0)
+                             else String.format(Locale.US, "%.0f m", d)
+                    line += getString(R.string.distance_fmt, ds)
+                }
+            }
+            info.text = line
+        } else {
+            locUpdated.text = getString(R.string.loc_none_title)
+            locAge.text = getString(R.string.loc_none_sub)
+            info.text = ""
+        }
+    }
+
+    private fun renderLastCheck(ts: Long) {
+        lastCheck.text = if (ts > 0) getString(R.string.last_check_fmt, fmtFull.format(Date(ts * 1000))) else ""
+    }
+
+    private fun loadStoredLocations() {
+        scope.launch {
+            val loaded = withContext(Dispatchers.IO) {
+                try { JSONObject(App.py().callAttr("overview", db()).toString()) }
+                catch (e: Exception) { JSONObject().put("ok", false) }
+            }
+            if (loaded.optBoolean("ok")) {
+                val arr = loaded.optJSONArray("trackers") ?: null
+                if (arr != null) {
+                    for (i in 0 until arr.length()) {
+                        val t = arr.optJSONObject(i) ?: continue
+                        val n = t.optString("name")
+                        if (n.isEmpty() || t.isNull("last_lat") || t.isNull("last_lon")) continue
+                        val lat = t.optDouble("last_lat"); val lon = t.optDouble("last_lon")
+                        val tm = t.optLong("last_time")
+                        if (lat.isFinite() && lon.isFinite() && tm > 0) {
+                            lastLocated[n] = GeoPoint(lat, lon)
+                            lastTime[n] = tm
+                            lastAcc[n] = t.optDouble("last_accuracy", 0.0).toInt()
+                        }
+                    }
+                }
+            }
+            val cur = selectedTracker()
+            if (cur != null) {
+                updateMarker(cur, false)
+                renderLocation(cur, showDistance = true)
+            } else renderLocation(null)
+            renderLastCheck(prefs.lastCheckTs)
+            updatePawLabel()
+        }
+    }
+
+    private fun updatePawLabel() {
+        val b = findViewById<Button>(R.id.pawBtn)
+        b.text = getString(if (prefs.pawLinked) R.string.paw_btn_linked else R.string.paw_btn)
+    }
+
+    private fun startStatusUpdates() {
+        statusJob?.cancel()
+        statusJob = scope.launch {
+            var tick = 0
+            while (isActive) {
+                delay(1000)
+                tick++
+                val cur = selectedTracker()
+                val t = if (cur != null) lastTime[cur] else null
+                if (cur != null && t != null && t > 0) locAge.text = relativeAge(t)
+                renderLastCheck(prefs.lastCheckTs)
+                if (tick % 15 == 0) {
+                    // tiho osvježi lokaciju iz lokalne baze (pozadinski servis je upisuje)
+                    loadStoredLocations()
+                }
+            }
+        }
     }
 
     private fun drawTrail(name: String) {
@@ -578,10 +734,23 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume(); map.onResume(); updateMonitorLabel()
+        updatePawLabel()
+        loadStoredLocations()
+        startStatusUpdates()
+        if (prefs.pawLinked) {
+            scope.launch {
+                withContext(Dispatchers.IO) {
+                    try { Bridge.ensureFresh(applicationContext); Bridge.flush(applicationContext) } catch (_: Exception) {}
+                }
+                updatePawLabel()
+            }
+        }
         startBleScanning()
     }
     override fun onPause() {
         super.onPause(); map.onPause(); liveOn = false
+        liveBtn.text = getString(R.string.live_off)
+        statusJob?.cancel(); statusJob = null
         BleScanner.stop()
     }
 

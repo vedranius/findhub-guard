@@ -45,6 +45,7 @@
         <activity android:name=".AccountActivity" android:exported="false" />
         <activity android:name=".SoundFinderActivity" android:exported="false" />
         <activity android:name=".HelpActivity" android:exported="false" />
+        <activity android:name=".PawToPawActivity" android:exported="false" />
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
             android:enabled="false" android:exported="false">

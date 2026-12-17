@@ -2,6 +2,10 @@
 
 A standalone Android app that tracks your **Google Find Hub** tags, geofences them (radius on a map), and sends notifications when a tag leaves or enters a zone — **without a Raspberry Pi or Termux**. The engine (GoogleFindMyTools) runs *inside* the app via [Chaquopy](https://chaquo.com/chaquopy/) (Python on Android).
 
+> **Direct Paw to Paw bridge:** open **Paw to Paw** in the app, enter the pairing code from Paw to Paw (Tracking → Connect FindHub Guard), and all tags on your Google account are listed; in Paw to Paw you assign the tags to your dogs. FindHub Guard keeps running in the background and sends fresh locations for the selected tags only — no manual links.
+>
+> **Latest APK:** [FindHubGuard-latest.apk](https://github.com/vedranius/findhub-guard/releases/latest) (automatically built from `main`).
+
 ## Features
 
 - **Location tracking**: Query Google's Find My Device network for your tag's GPS position

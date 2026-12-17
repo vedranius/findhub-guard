@@ -1,3 +1,22 @@
+# FindHub Guard v1.5.0-Mimo
+
+## New: Direct Paw to Paw connection
+- New **Paw to Paw** screen: enter the pairing code from Paw to Paw (Tracking → Connect FindHub Guard) and FindHub Guard links directly to your household — no more manual share links or OsmAnd URLs.
+- The app sends the list of all Find Hub tags on the Google account to Paw to Paw; you choose in Paw to Paw which tags belong to which dog, and only those tags are located and forwarded in the background.
+- Persistent offline queue + automatic retry: fresh locations are queued and sent when the internet is available; duplicate reports are skipped.
+- Bridge token is stored only in the app's private storage; Google account tokens and decryption keys never leave the device.
+
+## Exact last real location update
+- The main screen always shows **Location last updated: exact date and time (with seconds)** and the relative age (e.g. "2 h 15 min ago"), taken from the real Google report time — it is never replaced by "locating", "loading" or "trying to connect" messages.
+- The last check time is shown separately; background Guard updates refresh the location and age automatically while the app is open (checked every 15 seconds) and even when it was in the background.
+- If Google has no newer report yet, the previous real update time stays visible until a newer location actually arrives.
+
+## Redesigned UI
+- New Material 3 look: cleaner toolbar with subtitle, rounded search bar, elevated control sheet, prominent tracker card with exact update time, refreshed buttons and cards, new palette tuning and shapes.
+- Version footer is tappable and opens the latest GitHub release; every push to `main` now publishes `FindHubGuard-latest.apk` on the **latest** release (plus a build artifact) so updating is one download away.
+
+---
+
 # FindHub Guard v1.4.6-Mimo
 
 ## Fixed: Crash when selecting tracker

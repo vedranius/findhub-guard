@@ -177,4 +177,39 @@
     <string name="icon_custom">Custom photo</string>
     <string name="pick_icon">Pick an icon</string>
     <string name="icon_picker_title">Choose tracker icon</string>
+
+    <!-- Exact last real location update (never replaced by loading/connecting text) -->
+    <string name="loc_updated_fmt">Location last updated: %1$s</string>
+    <string name="loc_none_title">No recorded location yet</string>
+    <string name="loc_none_sub">The first location will appear after the tracker reports to Google.</string>
+    <string name="coord_fmt">%1$.5f, %2$.5f · ±%3$d m</string>
+    <string name="last_check_fmt">Last check: %1$s</string>
+    <string name="check_error_fmt">Check error: %1$s</string>
+    <string name="age_now">just now</string>
+    <string name="age_min_fmt">%1$d min ago</string>
+    <string name="age_hm_fmt">%1$d h %2$d min ago</string>
+    <string name="age_dhm_fmt">%1$d d %2$d h ago</string>
+
+    <!-- Paw to Paw bridge -->
+    <string name="paw_btn">Paw to Paw</string>
+    <string name="paw_btn_linked">Paw to Paw · linked</string>
+    <string name="pw_title">Paw to Paw</string>
+    <string name="pw_intro">Connect FindHub Guard to your Paw to Paw household. In Paw to Paw open Tracking → Connect FindHub Guard and enter the code here. FindHub Guard keeps running in the background and sends locations of the tags you assign to your dogs; Google account and keys stay only on this device.</string>
+    <string name="pw_code_hint">Code from Paw to Paw</string>
+    <string name="pw_base_hint">Paw to Paw address (https://paw-to-paw.com)</string>
+    <string name="pw_link_btn">Link</string>
+    <string name="pw_connected_fmt">Linked to Paw to Paw (%1$s)</string>
+    <string name="pw_unlink_btn">Unlink</string>
+    <string name="pw_refresh_btn">Refresh now</string>
+    <string name="pw_last_sync_fmt">Last sync: %1$s</string>
+    <string name="pw_last_sync_never">Not synced yet</string>
+    <string name="pw_selected_fmt">Tags selected in Paw to Paw: %1$d</string>
+    <string name="pw_error_fmt">Last error: %1$s</string>
+    <string name="pw_code_missing">Enter the code from Paw to Paw</string>
+    <string name="pw_link_error">Linking failed</string>
+    <string name="pw_linked">Linked</string>
+    <string name="pw_unlinked">Unlinked</string>
+    <string name="pw_unlink_confirm">Unlink this device from Paw to Paw? Locations will no longer be sent to Paw to Paw.</string>
+    <string name="pw_note">After linking, choose in Paw to Paw which Find Hub tags belong to which dog. Only those tags are sent to Paw to Paw.</string>
+    <string name="version_update_fmt">v%1$s · check for update</string>
 </resources>

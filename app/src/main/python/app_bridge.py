@@ -233,8 +233,11 @@ def run_check(config_json: str) -> str:
                 store.update_location(name, fix.lat, fix.lon, fix.time, fix.accuracy)
                 store.add_event(name, "ping", "", "", fix.lat, fix.lon, 0, "Provjera")
             cooldown = int(t.get("cooldown_seconds", default_cooldown))
+            saved_tr = store.get_tracker(name) or {}
+            cid_str = cid or saved_tr.get("canonic_id") or ""
             locations[name] = {"lat": fix.lat, "lon": fix.lon, "time": fix.time,
-                               "accuracy": round(fix.accuracy), "stale": stale}
+                               "accuracy": round(fix.accuracy), "stale": stale,
+                               "id": cid_str, "name": name}
             now = int(time.time())
 
             # ---------------- zones (state-based) ----------------
